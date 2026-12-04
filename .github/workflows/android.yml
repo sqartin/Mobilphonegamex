@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,3 +31,12 @@ jobs:
         with:
           name: SonKare-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: APK'yı depoya ekle
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/SonKare.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/SonKare.apk
+          git commit -m "APK güncellendi [skip ci]" || exit 0
+          git push
