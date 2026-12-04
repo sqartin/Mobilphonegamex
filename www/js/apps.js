@@ -49,8 +49,8 @@ function chatView(pg, ctx, c) {
   wireBack(pg, ctx);
   const sc = pg.querySelector('.scroll');
   requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
-  pg.querySelector('.composer').onclick = () => toast('Kurbanın telefonundan kimseye yazmamalıyım. Delilleri bozarım.', 'note', 3000);
-  pg.querySelectorAll('.bub.del').forEach((b) => b.onclick = () => toast('Silinmiş… Ama bildirimler bir yerde kayıtlı kalmış olabilir.', 'note', 3200));
+  pg.querySelector('.composer').onclick = () => toast('Bu telefondan mesaj gönderemezsin, delil bozulur.', 'note', 3000);
+  pg.querySelectorAll('.bub.del').forEach((b) => b.onclick = () => toast('Mesaj silinmiş. Ama bildirimi telefona gelmişti.', 'note', 3200));
 }
 
 // ================= KARE =================
@@ -67,7 +67,7 @@ function kareHome(pg, ctx) {
         <div class="img" data-p="${i}">${art(p.art)}<div class="heart-pop">${IC.heartF}</div></div>
         <div class="acts"><button data-like="${i}" aria-label="Beğen">${IC.heart}</button>${IC.comment}${IC.share}<span class="sp"></span>${p.ev ? evBtn(p.ev) : ''}${IC.bookmark}</div>
         <div class="txt"><b>${p.likes} beğenme</b></div>
-        <div class="txt"><b>${p.user}</b> ${esc(p.caption)}</div>
+        ${p.caption ? `<div class="txt"><b>${p.user}</b> ${esc(p.caption)}</div>` : ''}
         ${p.comments.map(([u, t]) => `<div class="cm"><b>${u}</b> ${esc(t)}</div>`).join('')}
         <div class="when">${p.time}</div></article>`).join('')}`
       : `<div class="prof"><div class="top"><div class="av">D</div><div class="stats"><div><b>${KARE.me.posts}</b>gönderi</div><div><b>${KARE.me.followers}</b>takipçi</div><div><b>${KARE.me.following}</b>takip</div></div></div>
@@ -100,25 +100,47 @@ function openStory(pg, ctx, i) {
   if (!s) return;
   state.seen['st' + i] = true; save();
   pg.querySelector(`[data-s="${i}"] .ring`)?.classList.add('seen');
-  pg.querySelector('.story-view')?.remove();
+  const old = pg.querySelector('.story-view');
   const v = document.createElement('div');
   v.className = 'story-view';
+  if (old) { v.style.animation = 'none'; old.remove(); }
   v.innerHTML = `<div class="prog"><i></i></div><div class="sh"><div class="av" style="background:${s.color}">${s.user[0].toUpperCase()}</div>${s.user} <small>${s.time}</small></div>
     <div class="sim">${art(s.art)}</div><div class="cap">${esc(s.caption)}</div>${s.meta ? `<div class="meta"><span>${s.meta}</span></div>` : ''}
     ${s.ev ? `<div class="sev">${evBtn(s.ev)}</div>` : ''}`;
   pg.appendChild(v);
   sfx.open();
-  let timer = setTimeout(() => next(), 7000);
-  const close = () => { clearTimeout(timer); v.remove(); ctx.setBack(null); };
-  const next = () => { clearTimeout(timer); v.remove(); if (KARE.stories[i + 1]) openStory(pg, ctx, i + 1); else ctx.setBack(null); };
+  let timer = setTimeout(() => go(1), 7000);
+  const close = () => {
+    clearTimeout(timer); ctx.setBack(null);
+    v.style.transition = 'transform .25s ease-in, opacity .25s'; v.style.transform = 'translateY(30%) scale(.9)'; v.style.opacity = '0';
+    setTimeout(() => v.remove(), 250);
+  };
+  const go = (d) => { clearTimeout(timer); const n = i + d; if (KARE.stories[n] && n >= 0) openStory(pg, ctx, n); else close(); };
   ctx.setBack(() => { close(); return true; });
-  let downAt = 0;
-  v.addEventListener('pointerdown', () => { downAt = Date.now(); v.classList.add('paused'); clearTimeout(timer); });
-  v.addEventListener('pointerup', (e) => {
-    v.classList.remove('paused');
-    if (e.target.closest('[data-ev]')) { timer = setTimeout(next, 4000); return; }
-    if (Date.now() - downAt < 250) next(); else timer = setTimeout(next, 3000);
+  let g = null;
+  v.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('[data-ev]')) return;
+    g = { x: e.clientX, y: e.clientY, t: Date.now(), dy: 0 };
+    v.classList.add('paused'); clearTimeout(timer);
+    v.setPointerCapture(e.pointerId);
   });
+  v.addEventListener('pointermove', (e) => {
+    if (!g) return;
+    g.dy = Math.max(0, e.clientY - g.y);
+    v.style.transform = `translateY(${g.dy}px) scale(${1 - g.dy / 2000})`;
+  });
+  const up = (e) => {
+    if (!g) return;
+    const { x, dy, t } = g; g = null;
+    v.classList.remove('paused');
+    if (dy > 100) { close(); return; }
+    v.style.transition = 'transform .25s ease-out'; v.style.transform = '';
+    setTimeout(() => { v.style.transition = ''; }, 260);
+    if (Date.now() - t < 250 && dy < 10) { go(x - v.getBoundingClientRect().left < v.clientWidth * 0.3 ? -1 : 1); return; }
+    timer = setTimeout(() => go(1), 3000);
+  };
+  v.addEventListener('pointerup', up);
+  v.addEventListener('pointercancel', up);
 }
 
 // ================= GALERİ =================
@@ -130,47 +152,103 @@ function gallery(pg, ctx) {
   pg.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => openViewer(pg, ctx, all, +b.dataset.i, b));
 }
 
-function openViewer(pg, ctx, all, i, fromEl) {
-  const p = all[i];
+function openViewer(pg, ctx, all, start, fromEl) {
+  let idx = start;
   const v = document.createElement('div');
   v.className = 'viewer';
-  v.innerHTML = `${bar(p.cap ? 'Az önce' : p.date, { sub: p.cap ? '' : p.time })}
-    <div class="vimg">${p.cap ? `<img src="${p.cap}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain" alt="">` : art(p.art).replace('slice', 'meet')}</div>
+  v.innerHTML = `<div class="vhead"></div><div class="vimg"><div class="vframe"></div></div>
     <div class="vbar"><button data-a="info">${IC.info}Bilgi</button><button data-a="share">${IC.share}Paylaş</button><button data-a="edit">${IC.edit}Düzenle</button><button data-a="del">${IC.trash}Sil</button></div>
-    ${p.cap ? '' : `<div class="info-sheet"><div class="grab"></div>
-      ${p.caption ? `<div class="cap">${esc(p.caption)}</div>` : ''}
+    <div class="info-sheet"></div>`;
+  pg.appendChild(v);
+  const img = v.querySelector('.vimg'), frame = v.querySelector('.vframe'), sheet = v.querySelector('.info-sheet');
+  let z = 1;
+  const render = () => {
+    const p = all[idx];
+    v.querySelector('.vhead').innerHTML = bar(p.cap ? 'Az önce' : p.date, { sub: `${p.cap ? '' : p.time + ' · '}${idx + 1} / ${all.length}` });
+    v.querySelector('[data-back]').onclick = close;
+    frame.innerHTML = p.cap ? `<img src="${p.cap}" alt="">` : art(p.art).replace('slice', 'meet');
+    z = 1; frame.style.transform = '';
+    sheet.innerHTML = p.cap ? '<div class="grab"></div><dl><dt>' + IC.calendar + '</dt><dd>Az önce</dd></dl>' : `<div class="grab"></div>
       <dl><dt>${IC.calendar}</dt><dd>${p.date}, ${p.time}</dd>
       <dt>${IC.file}</dt><dd>${p.file}<small>${p.size}</small></dd>
       <dt>${IC.aperture}</dt><dd>${p.cam}</dd>
       <dt>${IC.pin}</dt><dd>${p.loc}</dd></dl>
-      ${p.ev ? `<div style="margin-top:16px">${evBtn(p.ev)}</div>` : ''}</div>`}`;
-  pg.appendChild(v);
+      ${p.ev ? `<div style="margin-top:18px">${evBtn(p.ev)}</div>` : ''}`;
+    if (p.id === 'p_blur' && !state.seen.blurtip) { state.seen.blurtip = true; save(); setTimeout(() => toast('23:38, ölümden birkaç dakika önce. Çift dokunarak yakınlaştırabilirsin.', 'note', 4200), 700); }
+    if (p.id === 'p_gull' && !state.seen.gulltip) { state.seen.gulltip = true; save(); setTimeout(() => toast('Bu fotoğrafı başka bir yerde de gördün. Bilgi\'ye bak.', 'note', 3600), 700); }
+  };
+  const close = () => { ctx.setBack(null); v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).onfinish = () => v.remove(); };
+  render();
   const r = fromEl.getBoundingClientRect(), pr = pg.getBoundingClientRect();
   v.animate([{ clipPath: `inset(${r.top - pr.top}px ${pr.right - r.right}px ${pr.bottom - r.bottom}px ${r.left - pr.left}px round 8px)` }, { clipPath: 'inset(0 0 0 0 round 0)' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1)' });
   sfx.open();
-  const sheet = v.querySelector('.info-sheet');
-  const close = () => { v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).onfinish = () => v.remove(); ctx.setBack(null); };
-  ctx.setBack(() => { if (sheet?.classList.contains('on')) { sheet.classList.remove('on'); return true; } close(); return true; });
-  v.querySelector('[data-back]').onclick = close;
-  // yakınlaştırma
-  const img = v.querySelector('.vimg');
-  let z = 1, last = 0;
-  img.onclick = (e) => {
-    const n = Date.now();
-    if (n - last < 300) { z = z === 1 ? 2.4 : 1; const svg = img.firstElementChild; const rr = img.getBoundingClientRect(); svg.style.transformOrigin = `${e.clientX - rr.left}px ${e.clientY - rr.top}px`; svg.style.transform = `scale(${z})`; }
-    last = n;
+  ctx.setBack(() => { if (sheet.classList.contains('on')) { sheet.classList.remove('on'); return true; } close(); return true; });
+
+  const slide = (d) => {
+    const n = idx + d;
+    if (n < 0 || n >= all.length) { frame.style.transition = 'transform .25s ease-out'; frame.style.transform = ''; return; }
+    frame.style.transition = 'transform .2s ease-in, opacity .2s'; frame.style.transform = `translateX(${-d * 100}%)`; frame.style.opacity = '0';
+    setTimeout(() => {
+      idx = n; sheet.classList.remove('on'); render();
+      frame.style.transition = 'none'; frame.style.transform = `translateX(${d * 40}%)`; frame.style.opacity = '0';
+      requestAnimationFrame(() => { frame.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s'; frame.style.transform = ''; frame.style.opacity = '1'; });
+    }, 190);
+    sfx.tap();
   };
-  let sy = null;
-  img.addEventListener('pointerdown', (e) => { sy = e.clientY; });
-  img.addEventListener('pointerup', (e) => { if (sy !== null && sy - e.clientY > 50 && sheet) { sheet.classList.add('on'); sfx.open(); } sy = null; });
+
+  // hareketler: yatay = önceki/sonraki, yukarı = bilgi, aşağı = kapat, çift dokunma = yakınlaştır
+  let g = null, lastTap = 0;
+  img.addEventListener('pointerdown', (e) => {
+    g = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, axis: null, t: e.timeStamp, px: 0, py: 0 };
+    frame.style.transition = 'none';
+    img.setPointerCapture(e.pointerId);
+  });
+  img.addEventListener('pointermove', (e) => {
+    if (!g) return;
+    g.dx = e.clientX - g.x; g.dy = e.clientY - g.y;
+    if (!g.axis && Math.hypot(g.dx, g.dy) > 8) g.axis = Math.abs(g.dx) > Math.abs(g.dy) ? 'x' : 'y';
+    if (z > 1) { frame.style.transform = `translate(${g.dx}px, ${g.dy}px) scale(${z})`; return; }
+    if (g.axis === 'x') frame.style.transform = `translateX(${g.dx}px)`;
+    if (g.axis === 'y' && g.dy > 0) { frame.style.transform = `translateY(${g.dy}px) scale(${1 - g.dy / 1500})`; v.style.background = `rgba(0,0,0,${1 - g.dy / 500})`; }
+  });
+  const up = (e) => {
+    if (!g) return;
+    const { dx, dy, axis, t } = g; g = null;
+    const fast = e.timeStamp - t < 250;
+    v.style.background = '';
+    if (!axis) {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        z = z === 1 ? 2.4 : 1;
+        const rr = img.getBoundingClientRect();
+        frame.style.transition = 'transform .25s ease-out';
+        frame.style.transformOrigin = `${e.clientX - rr.left}px ${e.clientY - rr.top}px`;
+        frame.style.transform = z > 1 ? `scale(${z})` : '';
+        lastTap = 0;
+      } else lastTap = now;
+      return;
+    }
+    if (z > 1) { frame.style.transition = 'transform .25s ease-out'; frame.style.transform = `scale(${z})`; return; }
+    if (axis === 'x' && (Math.abs(dx) > img.clientWidth * 0.22 || (fast && Math.abs(dx) > 30))) { slide(dx < 0 ? 1 : -1); return; }
+    if (axis === 'y' && dy > 110) { close(); return; }
+    if (axis === 'y' && dy < -50) { sheet.classList.add('on'); sfx.open(); }
+    frame.style.transition = 'transform .25s ease-out'; frame.style.transform = '';
+  };
+  img.addEventListener('pointerup', up);
+  img.addEventListener('pointercancel', up);
+  // bilgi sayfasını aşağı kaydırarak kapat
+  let sg = null;
+  sheet.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-ev]')) return; sg = { y: e.clientY }; sheet.style.transition = 'none'; sheet.setPointerCapture(e.pointerId); });
+  sheet.addEventListener('pointermove', (e) => { if (sg) sheet.style.transform = `translateY(${Math.max(0, e.clientY - sg.y)}px)`; });
+  const sup = (e) => { if (!sg) return; const d = e.clientY - sg.y; sg = null; sheet.style.transition = ''; sheet.style.transform = ''; if (d > 60) sheet.classList.remove('on'); };
+  sheet.addEventListener('pointerup', sup); sheet.addEventListener('pointercancel', sup);
+
   v.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
     const a = b.dataset.a; sfx.tap();
-    if (a === 'info') { if (sheet) { sheet.classList.toggle('on'); } else toast('Bu fotoğrafı sen çektin.', 'os'); }
-    else if (a === 'del') toast('Delili silemem.', 'note', 2000);
-    else toast('Bu işlem soruşturma sırasında devre dışı.', 'os', 1600);
+    if (a === 'info') sheet.classList.toggle('on');
+    else if (a === 'del') toast('Delil silinemez.', 'os', 1800);
+    else toast('İnceleme modunda bu işlem kapalı.', 'os', 1600);
   });
-  if (p.id === 'p_blur' && !state.seen.blurtip) { state.seen.blurtip = true; save(); setTimeout(() => toast('23:38… ölümden hemen önce. Çift dokunup yakınlaştırayım. Bilgi\'ye de bakmalıyım.', 'note', 4200), 700); }
-  if (p.id === 'p_gull' && !state.seen.gulltip) { state.seen.gulltip = true; save(); setTimeout(() => toast('Bu fotoğrafı bir yerde gördüm… Bilgi\'sine bakayım.', 'note', 3600), 700); }
 }
 
 // ================= KAMERA =================
@@ -271,7 +349,7 @@ function phone(pg, ctx) {
     const close = () => { clearTimeout(t); c.remove(); ctx.setBack(null); };
     c.querySelector('.end').onclick = close;
     ctx.setBack(() => { close(); return true; });
-    setTimeout(() => toast('Kurbanın telefonundan şüphelileri aramak onları uyarır. Ararsam her şey mahvolur.', 'note', 3600), 3200);
+    setTimeout(() => toast('Bu telefondan aramak şüphelileri uyarır.', 'note', 3200), 3200);
   };
   draw();
 }
@@ -337,7 +415,7 @@ function voice(pg, ctx) {
   pg.innerHTML = `${bar('Ses Kaydedici', { back: false })}<div class="scroll">${recs.map((r, i) => `<div class="rec-row" data-r="${i}" role="button" tabindex="0"><span class="play">${IC.play}</span><div class="mid"><b style="display:block;font-weight:500">${r.name}</b><small style="color:#8C9AA8">${r.date} · ${mmss(r.dur)}</small></div></div>`).join('')}</div>`;
   pg.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
     const r = recs[+b.dataset.r];
-    if (!r.lines) { toast('Bu kayıt bozuk görünüyor. Sadece hışırtı.', 'os', 1800); return; }
+    if (!r.lines) { toast('Kayıtta sadece hışırtı var.', 'os', 1800); return; }
     ctx.push((p) => player(p, ctx, r));
   });
 
@@ -384,7 +462,7 @@ function voice(pg, ctx) {
     lines.forEach((l) => l.onclick = () => { pos = +l.dataset.s; lastLine = -1; render(); });
     p.querySelector('.wave').onclick = (e) => { const rr = e.currentTarget.getBoundingClientRect(); pos = ((e.clientX - rr.left) / rr.width) * r.dur; lastLine = -1; render(); };
     render();
-    if (!state.seen.voicetip) { state.seen.voicetip = true; save(); setTimeout(() => toast('23:41… Deniz konuşmayı kaydetmiş. Dinlemeliyim. (Kayıt hızlandırılmış oynatılır.)', 'note', 4200), 600); }
+    if (!state.seen.voicetip) { state.seen.voicetip = true; save(); setTimeout(() => toast('Kayıt hızlandırılmış oynatılıyor. Bir satıra dokunarak o ana atlayabilirsin.', 'note', 4200), 600); }
     return () => clearInterval(tm);
   }
 }
@@ -406,14 +484,14 @@ function settings(pg, ctx) {
       p.querySelector('[data-h]').onclick = () => ctx.push((p2) => {
         p2.innerHTML = `${bar('Bildirim geçmişi', { sub: 'Son 24 saat' })}<div class="scroll"><div class="set-card">${NOTIF_HISTORY.map((n) => `<div class="nh ${n.key ? 'key' : ''}"><b>${n.app} · ${n.who}</b><small>${n.time}</small><span>${esc(n.text)}</span>${n.key ? `<div class="evrow">${evBtn('deleted_msgs')}</div>` : ''}</div>`).join('')}</div></div>`;
         wireBack(p2, ctx);
-        if (!state.seen.nhtip) { state.seen.nhtip = true; save(); setTimeout(() => toast('23:24 ve 23:26… Sohbet\'te silinen mesajlar bunlar!', 'note', 3800), 900); }
+        if (!state.seen.nhtip) { state.seen.nhtip = true; save(); setTimeout(() => toast('23:24 ve 23:26: Sohbet\'te silinen iki mesaj bunlar.', 'note', 3800), 900); }
       });
     });
     else if (k === 'loc') ctx.goApp('find');
-    else if (k === 'batt') toast('Pil %14. Fişe takılı — veri kaybı yok.', 'os');
-    else if (k === 'about') toast('Nova 8 · Sahibi: Deniz Aras · IMEI 35•••••••4471', 'os', 2600);
-    else if (k === 'sec') toast('PIN değiştirmek delil bütünlüğünü bozar.', 'note', 2400);
-    else toast('Moda41_5G — bağlı', 'os');
+    else if (k === 'batt') toast('Pil %14. Şarja takılı.', 'os');
+    else if (k === 'about') toast('Nova 8 · Deniz Aras', 'os', 2000);
+    else if (k === 'sec') toast('İnceleme modunda güvenlik ayarları değiştirilemez.', 'os', 2200);
+    else toast('Moda41_5G ağına bağlı', 'os');
   });
 }
 
@@ -426,18 +504,18 @@ function weather(pg) {
 }
 
 export const APPS = {
-  chat: { name: 'Sohbet', icon: IC.chat, bg: 'linear-gradient(160deg,#36C083,#1E8C5B)', render: chatList, badge: 7 },
-  kare: { name: 'Kare', icon: IC.kare, bg: 'linear-gradient(45deg,#F0C419,#E8505B 55%,#9A3BC9)', render: kareHome, badge: 2 },
-  camera: { name: 'Kamera', icon: IC.camera, bg: 'linear-gradient(160deg,#4A5260,#252A33)', render: camera },
-  gallery: { name: 'Galeri', icon: IC.gallery, bg: 'linear-gradient(160deg,#F5F0E6,#D9CFBD)', fg: '#B8322A', render: gallery },
-  phone: { name: 'Telefon', icon: IC.phone, bg: 'linear-gradient(160deg,#4C8DF6,#2A62D0)', render: phone, badge: 3 },
-  sms: { name: 'Mesajlar', icon: IC.sms, bg: 'linear-gradient(160deg,#7AA7FF,#4E6FD8)', render: sms },
-  mail: { name: 'E-posta', icon: IC.mail, bg: 'linear-gradient(160deg,#F2F4F7,#CBD2DC)', fg: '#D9442F', render: mail, badge: 1 },
-  notes: { name: 'Notlar', icon: IC.notes, bg: 'linear-gradient(160deg,#FFD866,#F2B705)', fg: '#4A3A00', render: notes },
-  find: { name: 'Bul', icon: IC.find, bg: 'linear-gradient(160deg,#33C7A3,#178A74)', render: find },
-  voice: { name: 'Ses Kaydedici', icon: IC.mic, bg: 'linear-gradient(160deg,#FF6B6B,#C92A3A)', render: voice },
-  settings: { name: 'Ayarlar', icon: IC.settings, bg: 'linear-gradient(160deg,#6B7686,#3F4855)', render: settings },
-  weather: { name: 'Hava', icon: IC.weather, bg: 'linear-gradient(160deg,#5AA9E6,#2F6FB0)', render: weather },
+  chat: { name: 'Sohbet', icon: IC.chat, bg: '#1FA463', render: chatList, badge: 9 },
+  kare: { name: 'Kare', icon: IC.kare, bg: '#D6456B', render: kareHome, badge: 2 },
+  camera: { name: 'Kamera', icon: IC.camera, bg: '#3A4048', render: camera },
+  gallery: { name: 'Galeri', icon: IC.gallery, bg: '#ECE7DF', fg: '#B8322A', render: gallery },
+  phone: { name: 'Telefon', icon: IC.phone, bg: '#2F6FE0', render: phone, badge: 3 },
+  sms: { name: 'Mesajlar', icon: IC.sms, bg: '#4E74D9', render: sms },
+  mail: { name: 'E-posta', icon: IC.mail, bg: '#ECEFF3', fg: '#D9442F', render: mail, badge: 1 },
+  notes: { name: 'Notlar', icon: IC.notes, bg: '#F2C230', fg: '#4A3A00', render: notes },
+  find: { name: 'Bul', icon: IC.find, bg: '#19977C', render: find },
+  voice: { name: 'Ses Kaydedici', icon: IC.mic, bg: '#D93A45', render: voice },
+  settings: { name: 'Ayarlar', icon: IC.settings, bg: '#5D6672', render: settings },
+  weather: { name: 'Hava', icon: IC.weather, bg: '#3D8BD1', render: weather },
 };
 export const HOME_ORDER = ['kare', 'mail', 'notes', 'find', 'voice', 'sms', 'settings', 'weather'];
 export const DOCK_ORDER = ['phone', 'chat', 'gallery', 'camera'];
