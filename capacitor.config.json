@@ -1,0 +1,7 @@
+{
+  "appId": "com.sonkare.oyun",
+  "appName": "Son Kare",
+  "webDir": "www",
+  "android": { "backgroundColor": "#07090C" },
+  "plugins": { "StatusBar": { "overlaysWebView": true, "style": "DARK" } }
+}

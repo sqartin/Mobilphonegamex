@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0E141B">
+  <title>Son Kare</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="device">
+      <div id="screen">
+        <div id="statusbar">
+          <span id="sb-time">02:14</span>
+          <span class="sb-right">
+            <svg viewBox="0 0 24 24" class="sb-ic"><path d="M2 20h3v-4H2zm5 0h3v-8H7zm5 0h3V8h-3zm5 0h3V4h-3z" fill="currentColor" opacity=".9"/></svg>
+            <svg viewBox="0 0 24 24" class="sb-ic"><path d="M12 20l-3-3a4.2 4.2 0 016 0zm-6-6a8.5 8.5 0 0112 0l-2 2a5.7 5.7 0 00-8 0zM2 10a14 14 0 0120 0l-2 2a11.3 11.3 0 00-16 0z" fill="currentColor"/></svg>
+            <span id="sb-batt"><i></i></span><span id="sb-pct">14%</span>
+          </span>
+        </div>
+        <div id="lock"></div>
+        <div id="home"></div>
+        <div id="apps"></div>
+        <div id="recents"></div>
+        <div id="toasts"></div>
+        <svg id="crack" viewBox="0 0 400 860" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="rgba(230,240,255,.42)" stroke-width="1.1">
+            <path d="M400 96 L338 138 L300 128 L262 170 L230 160 L196 214"/>
+            <path d="M338 138 L346 196 L318 240 L326 300"/>
+            <path d="M300 128 L284 82 L250 60 L236 0"/>
+            <path d="M262 170 L288 210 L280 248"/>
+            <path d="M346 196 L400 214"/>
+            <path d="M230 160 L210 120 L170 112"/>
+          </g>
+          <g fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.6" transform="translate(1 1)">
+            <path d="M400 96 L338 138 L300 128 L262 170 L230 160 L196 214"/>
+            <path d="M338 138 L346 196 L318 240 L326 300"/>
+          </g>
+        </svg>
+        <nav id="navbar" aria-label="Gezinme">
+          <button data-nav="back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M16 4L6 12l10 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+          <button data-nav="home" aria-label="Ana ekran"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button data-nav="recents" aria-label="Son uygulamalar"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </nav>
+      </div>
+    </div>
+
+    <button id="case-tab" aria-label="Vaka dosyasını aç">
+      <span class="tag-hole"></span>
+      <span class="tag-text">Dosya</span>
+      <span id="ev-count">0</span>
+    </button>
+    <aside id="casefile" aria-hidden="true"></aside>
+  </div>
+
+  <div id="title-screen"></div>
+  <div id="intro"></div>
+  <div id="ending"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
