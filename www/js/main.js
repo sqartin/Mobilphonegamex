@@ -4,6 +4,7 @@ import { IC } from './icons.js';
 import { initAudio, sfx, vibrate, startRain, setRain, stopRain } from './audio.js';
 import { APPS, HOME_ORDER, DOCK_ORDER } from './apps.js';
 import { playCinema, titleBackdrop } from './cinema.js';
+import { startLive, stopLive, restoreLive, resetLive } from './live.js';
 import { settings, t, LANG, applyBodyFlags } from './settings.js';
 import { openSettings, openSheet, confirmSheet, closeTopOverlay, HOWTO, ABOUT } from './menu.js';
 
@@ -24,7 +25,7 @@ function load() {
   try { Object.assign(state, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { /* bozuk kayıt */ }
 }
 export function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
-function reset() { localStorage.removeItem(SAVE_KEY); Object.assign(state, { evidence: [], unlocked: false, hint: 0, seen: {}, started: false, solved: false }); }
+function reset() { localStorage.removeItem(SAVE_KEY); resetLive(); Object.assign(state, { evidence: [], unlocked: false, hint: 0, seen: {}, started: false, solved: false, fired: {}, live: {} }); }
 
 export const hasEv = (id) => state.evidence.includes(id);
 
@@ -56,7 +57,6 @@ export function addEvidence(id) {
   for (const [ids, line] of pairs) {
     if (settings.guide && ids.includes(id) && ids.every(hasEv)) setTimeout(() => toast(line, 'note', 4200), 1400);
   }
-  if (state.evidence.length === 5) setTimeout(() => toast(t('Savcıya gidebilecek kadar delil var. Dosya > Suçla.'), 'note', 4000), 3000);
 }
 
 document.addEventListener('click', (e) => {
@@ -154,6 +154,7 @@ function openGameMenu() {
 
 // telefon arayüzünü kapatıp ana menüye dönmeye hazırla
 function toMenu() {
+  stopLive();
   closeApp(true); hideRecents();
   $('#case-tab').classList.add('hidden-tab');
   $('#home').innerHTML = ''; $('#lock').innerHTML = '';
@@ -176,7 +177,7 @@ function playIntro() {
 function enterPhone(first) {
   $('#case-tab').classList.remove('hidden-tab');
   updateCount();
-  if (state.unlocked) { $('#lock').style.display = 'none'; $('#navbar').classList.remove('locked'); buildHome(true); }
+  if (state.unlocked) { $('#lock').style.display = 'none'; $('#navbar').classList.remove('locked'); buildHome(true); startLive(); }
   else { buildHome(false); buildLock(); }
   if (first) setTimeout(() => !state.unlocked && settings.guide && toast(t('Telefon kilitli. Şifre için sağ alttaki dosyaya bak.'), 'note', 4500), 1600);
 }
@@ -266,6 +267,7 @@ function buildLock() {
 function unlock() {
   sfx.unlock(); vibrate(30);
   state.unlocked = true; save();
+  startLive();
   const el = $('#lock');
   el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-8%) scale(1.04)', opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { el.style.display = 'none'; };
   $('#navbar').classList.remove('locked');
@@ -495,6 +497,7 @@ function renderAccuse(body) {
 
 // ---------------- Final ----------------
 function showEnding() {
+  stopLive();
   const whoOk = accuse.who === ACCUSE.answer.who;
   const whyOk = accuse.why === ACCUSE.answer.why;
   const keyN = accuse.proof.filter((id) => EVIDENCE[id].key).length;
@@ -539,12 +542,14 @@ function showEnding() {
   el.querySelector('[data-a]').onclick = (e) => {
     sfx.tap(); el.classList.remove('on');
     accuse = { who: null, why: null, proof: [] };
-    if (e.currentTarget.dataset.a === 'title') { toMenu(); showTitle(); }
+    if (e.currentTarget.dataset.a === 'title') { toMenu(); showTitle(); } else startLive();
+
   };
 }
 
 // ---------------- Başlat ----------------
 load();
+restoreLive();
 applyBodyFlags();
 $('#case-tab span').textContent = t('Dosya');
 $('#case-tab').setAttribute('aria-label', t('Vaka dosyası'));

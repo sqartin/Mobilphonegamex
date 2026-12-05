@@ -92,6 +92,7 @@ export const sfx = {
   buzz() { for (let i = 0; i < 3; i++) { tone(170, 0.16, 'square', 0.05, i * 0.22); tone(85, 0.16, 'sawtooth', 0.04, i * 0.22); } },
   thunder() { noiseHit(2.4, 90, 0.6, 0.55, 0.15, 'lowpass', ambBus); noiseHit(1.2, 220, 0.8, 0.25, 0.05, 'lowpass', ambBus); },
   whoosh() { noiseHit(0.9, 900, 0.4, 0.12, 0, 'bandpass'); },
+  radio() { noiseHit(0.18, 2200, 0.7, 0.18); noiseHit(0.08, 1500, 1, 0.12, 0.2); tone(1200, 0.05, 'square', 0.04, 0.02); },
   click() { noiseHit(0.02, 5000, 1, 0.25); },
   ring() { for (let i = 0; i < 2; i++) { tone(440, 0.4, 'sine', 0.08, i * 0.6); tone(480, 0.4, 'sine', 0.08, i * 0.6); } },
   unreachable() { tone(950, 0.3, 'sine', 0.1); tone(1400, 0.3, 'sine', 0.1, 0.33); tone(1800, 0.35, 'sine', 0.1, 0.66); },
@@ -127,6 +128,27 @@ export function stopRain() {
   const { s, g } = rainNode; rainNode = null;
   g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 1.5);
   setTimeout(() => s.stop(), 1600);
+}
+
+// ---- Kayıtlı ses dosyaları (ses kaydedici) ----
+const tracks = {};
+export async function loadTrack(url) {
+  initAudio();
+  if (!tracks[url]) tracks[url] = fetch(url).then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)));
+  return tracks[url];
+}
+export function playTrack(buf, offset = 0, onEnd) {
+  initAudio();
+  const s = ctx.createBufferSource();
+  s.buffer = buf; s.connect(sfxBus);
+  const t0 = ctx.currentTime - offset;
+  let stopped = false;
+  s.onended = () => { if (!stopped && onEnd) onEnd(); };
+  s.start(0, Math.max(0, offset));
+  return {
+    pos: () => Math.min(buf.duration, ctx.currentTime - t0),
+    stop: () => { stopped = true; try { s.stop(); } catch (e) { /* zaten durdu */ } s.disconnect(); },
+  };
 }
 
 // Ses kaydı oynatımı: boğuk "konuşma" (filtrelenmiş gürültü + titreşen tonlar)

@@ -1,7 +1,7 @@
 import { CHATS, CALLS, MAILS, SMS, NOTES, PHOTOS, KARE, VOICE, FIND, NOTIF_HISTORY } from './data.js';
 import { art } from './art.js';
 import { IC } from './icons.js';
-import { sfx, vibrate, playVoiceSegment, initAudio } from './audio.js';
+import { sfx, vibrate, initAudio, loadTrack, playTrack, setRain } from './audio.js';
 import { evBtn, toast, state, save } from './main.js';
 import { t as T } from './settings.js';
 
@@ -12,6 +12,37 @@ const av = (initials, color, size = 46) => `<div class="avatar" style="backgroun
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const captured = []; // kamerayla çekilen kareler (oturumluk)
+let pendingChat = null;
+export function queueChat(id) { pendingChat = id; }
+const bubbleHTML = (c, [from, text, time, x = {}]) => {
+  const me = from === 'me';
+  if (x.sys) return `<div class="bub sys">${text} · ${time}</div>`;
+  const cls = `bub ${me ? 'me' : 'them'} ${x.deleted ? 'del' : ''}`;
+  const who = c.group && !me ? `<span class="who" style="color:${from.startsWith('Haluk') ? '#E8A65B' : from.startsWith('Sevgi') ? '#B48EE0' : '#6FC3E8'}">${from}</span>` : '';
+  const ticks = me ? `<span style="color:#53BDEB">${IC.ticks}</span>` : '';
+  const bubble = `<div class="${cls}">${who}${esc(text)}<span class="meta">${time}${ticks}</span></div>`;
+  return x.ev ? `<div class="bub-row ${me ? 'me' : ''}">${bubble}${evBtn(x.ev, { mini: true })}</div>` : bubble;
+};
+// açık sohbete canlı mesaj ekle; sohbet ekranda değilse false
+export function appendLive(id, m) {
+  const pg = document.querySelector(`.page[data-chat="${id}"]:last-child`);
+  if (!pg) return false;
+  const c = CHATS.find((x) => x.id === id);
+  const box = pg.querySelector('.msgs');
+  if (!box.querySelector('.dayp.live')) box.insertAdjacentHTML('beforeend', `<div class="dayp live">${T('Bugün')}</div>`);
+  box.insertAdjacentHTML('beforeend', bubbleHTML(c, m).replace('class="bub ', 'class="bub new '));
+  const sc = pg.querySelector('.scroll'); sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+  state.seen['chat_' + id] = true;
+  return true;
+}
+export function setTyping(id, on) {
+  const pg = document.querySelector(`.page[data-chat="${id}"]`);
+  if (!pg) return;
+  const st = pg.querySelector('.bar small');
+  if (!st.dataset.orig) st.dataset.orig = st.textContent;
+  st.textContent = on ? T('yazıyor…') : T('çevrimiçi');
+  st.classList.toggle('typing', on);
+}
 
 // ================= SOHBET =================
 function chatList(pg, ctx) {
@@ -27,22 +58,16 @@ function chatList(pg, ctx) {
     r.querySelector('.un')?.remove(); r.querySelector('.end').classList.remove('hot');
     ctx.push((p) => chatView(p, ctx, CHATS.find((c) => c.id === r.dataset.c)));
   });
+  if (pendingChat) { const id = pendingChat; pendingChat = null; pg.querySelector(`[data-c="${id}"]`)?.click(); }
 }
 
 function chatView(pg, ctx, c) {
   pg.classList.add('chat-wall');
+  pg.dataset.chat = c.id;
   let html = '';
   c.days.forEach((d) => {
-    html += `<div class="dayp">${d.day}</div>`;
-    d.msgs.forEach(([from, text, time, x = {}]) => {
-      const me = from === 'me';
-      if (x.sys) { html += `<div class="bub sys">${text} · ${time}</div>`; return; }
-      const cls = `bub ${me ? 'me' : 'them'} ${x.deleted ? 'del' : ''}`;
-      const who = c.group && !me ? `<span class="who" style="color:${from.startsWith('Haluk') ? '#E8A65B' : from.startsWith('Sevgi') ? '#B48EE0' : '#6FC3E8'}">${from}</span>` : '';
-      const ticks = me ? `<span style="color:#53BDEB">${IC.ticks}</span>` : '';
-      const bubble = `<div class="${cls}">${who}${esc(text)}<span class="meta">${time}${ticks}</span></div>`;
-      html += x.ev ? `<div class="bub-row ${me ? 'me' : ''}">${bubble}${evBtn(x.ev, { mini: true })}</div>` : bubble;
-    });
+    html += `<div class="dayp ${d._live ? 'live' : ''}">${d.day}</div>`;
+    d.msgs.forEach((m) => { html += bubbleHTML(c, m); });
   });
   pg.innerHTML = `<div class="bar" style="background:#16202A">${`<button class="ib" data-back aria-label="${T('Geri')}">${IC.back}</button>`}${av(c.initials, c.color, 38)}<h1 style="font-size:17px">${c.name}<small>${c.status}</small></h1><button class="ib" aria-label="${T('Ara')}">${IC.phone}</button></div>
     <div class="scroll"><div class="msgs">${html}</div></div>
@@ -422,49 +447,61 @@ function voice(pg, ctx) {
 
   function player(p, ctx2, r) {
     const N = 64;
-    const bars = Array.from({ length: N }, (_, i) => {
-      const t = (i / N) * r.dur;
-      let h = 10 + Math.random() * 25;
-      if (t > 60 && t < 74) h = 60 + Math.random() * 40;
-      if (t > 74 && t < 90) h = 4 + Math.random() * 6;
-      return h;
-    });
     p.innerHTML = `${bar(r.name, { sub: r.date })}<div class="player">
-      <div class="wave">${bars.map((h) => `<i style="height:${h}%"></i>`).join('')}</div>
+      <div class="wave loading">${Array.from({ length: N }, () => '<i style="height:6%"></i>').join('')}</div>
       <div class="ptime"><span class="cur">0:00</span><span>${mmss(r.dur)}</span></div>
       <div class="pctrl"><button class="sm" data-j="-10">−10</button><button class="big" aria-label="${T('Oynat')}">${IC.play}</button><button class="sm" data-j="10">+10</button></div>
       <div class="transcript">${r.lines.map(([s, t, k]) => `<p class="${k}" data-s="${s}"><span class="tl">${mmss(s)}</span>${esc(t)}</p>`).join('')}
       <div style="margin-top:12px">${evBtn(r.ev)}</div></div></div>`;
     wireBack(p, ctx2);
-    let pos = 0, playing = false, tm = 0, lastLine = -1;
+    let pos = 0, playing = null, raf = 0, lastLine = -1, buf = null, alive = true;
+    const waveEl = p.querySelector('.wave');
     const wave = p.querySelectorAll('.wave i');
     const lines = p.querySelectorAll('.transcript p');
     const big = p.querySelector('.big');
+    const fallAt = (r.lines.find(([, t]) => /düşme|fall/.test(t)) || [])[0];
+    loadTrack(r.src).then((b) => {
+      if (!alive) return;
+      buf = b;
+      // dalga formu gerçek sesten
+      const d = b.getChannelData(0), step = Math.floor(d.length / N);
+      const peaks = Array.from({ length: N }, (_, i) => { let m = 0; for (let j = i * step; j < (i + 1) * step; j += 32) m = Math.max(m, Math.abs(d[j])); return m; });
+      const mx = Math.max(...peaks) || 1;
+      wave.forEach((w, i) => { w.style.height = `${Math.max(4, Math.round(peaks[i] / mx * 100))}%`; });
+      waveEl.classList.remove('loading');
+    }).catch(() => { waveEl.classList.remove('loading'); });
     const render = () => {
       p.querySelector('.cur').textContent = mmss(pos);
       wave.forEach((w, i) => w.classList.toggle('p', i / N <= pos / r.dur));
       let cur = -1;
-      lines.forEach((l, i) => { const on = +l.dataset.s <= pos; l.classList.toggle('on', on); if (on) cur = i; });
+      lines.forEach((l, i) => { const on = +l.dataset.s <= pos + 0.05; l.classList.toggle('on', on); if (on) cur = i; });
       if (cur !== lastLine && cur >= 0) {
-        lastLine = cur;
         if (playing) {
-          const [s, , k] = r.lines[cur];
-          const nextS = r.lines[cur + 1]?.[0] ?? r.dur;
-          if (k === 'sfx' && /düşme|fall/.test(r.lines[cur][1])) { sfx.thud(); vibrate(80); } else playVoiceSegment(k, Math.min(3, (nextS - s) * 0.35));
           lines[cur].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          if (r.lines[cur][0] === fallAt && lastLine === cur - 1) {
+            vibrate(220); p.classList.remove('jolt'); void p.offsetWidth; p.classList.add('jolt');
+          }
         }
+        lastLine = cur;
       }
     };
-    const tick = () => { pos = Math.min(r.dur, pos + 0.25 * 6); render(); if (pos >= r.dur) stop(); };
-    const play = () => { initAudio(); playing = true; big.innerHTML = IC.pause; tm = setInterval(tick, 250); if (pos >= r.dur) { pos = 0; lastLine = -1; } };
-    const stop = () => { playing = false; big.innerHTML = IC.play; clearInterval(tm); };
-    big.onclick = () => (playing ? stop() : play());
-    p.querySelectorAll('[data-j]').forEach((b) => b.onclick = () => { pos = Math.max(0, Math.min(r.dur, pos + +b.dataset.j)); lastLine = -1; render(); });
-    lines.forEach((l) => l.onclick = () => { pos = +l.dataset.s; lastLine = -1; render(); });
-    p.querySelector('.wave').onclick = (e) => { const rr = e.currentTarget.getBoundingClientRect(); pos = ((e.clientX - rr.left) / rr.width) * r.dur; lastLine = -1; render(); };
+    const loop = () => { if (!playing) return; pos = playing.pos(); render(); raf = requestAnimationFrame(loop); };
+    const start = () => {
+      if (!buf) { toast(T('Kayıt yükleniyor…'), 'os', 1200); return; }
+      if (pos >= r.dur - 0.2) { pos = 0; lastLine = -1; }
+      playing = playTrack(buf, pos, () => { stop(); pos = r.dur; render(); });
+      big.innerHTML = IC.pause; setRain(0.02);
+      loop();
+    };
+    const stop = () => { if (playing) { pos = playing.pos(); playing.stop(); playing = null; } cancelAnimationFrame(raf); big.innerHTML = IC.play; setRain(0.05); };
+    const seek = (t) => { const was = !!playing; stop(); pos = Math.max(0, Math.min(r.dur, t)); lastLine = -1; render(); if (was) start(); };
+    big.onclick = () => (playing ? stop() : start());
+    p.querySelectorAll('[data-j]').forEach((b) => b.onclick = () => seek(pos + +b.dataset.j));
+    lines.forEach((l) => l.onclick = () => seek(+l.dataset.s));
+    waveEl.onclick = (e) => { const rr = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - rr.left) / rr.width) * r.dur); };
     render();
-    if (!state.seen.voicetip) { state.seen.voicetip = true; save(); setTimeout(() => toast(T('Kayıt hızlandırılmış oynatılıyor. Bir satıra dokunarak o ana atlayabilirsin.'), 'note', 4200), 600); }
-    return () => clearInterval(tm);
+    if (!state.seen.voicetip) { state.seen.voicetip = true; save(); setTimeout(() => toast(T('Kayıt 23:41\'de, ölümden hemen önce başlamış. Bir satıra dokunarak o ana atlayabilirsin.'), 'note', 4600), 600); }
+    return () => { alive = false; stop(); };
   }
 }
 
