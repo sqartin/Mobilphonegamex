@@ -318,7 +318,7 @@ function buildLock() {
     const f = el.querySelector('.word-f'), inp = f.querySelector('input');
     f.onsubmit = (e) => {
       e.preventDefault(); sfx.key();
-      const norm = (x) => x.trim().toLocaleLowerCase('tr').replace(/\s+/g, '');
+      const norm = (x) => x.trim().toLocaleLowerCase('tr').replace(/\s+/g, '').replace(/ı/g, 'i');
       if (norm(inp.value) === norm(CASE.victim.pin)) { inp.blur(); unlock(); } else { fail(f); inp.value = ''; }
     };
     return;
