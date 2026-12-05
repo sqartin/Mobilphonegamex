@@ -16,13 +16,13 @@ export const CASE = {
   phone: "Gül'ün kolundaki koşu bandının içinden çıktı. Ekranda hâlâ bir yarış takip bildirimi var. Dört haneli PIN ile kilitli.",
   pinHints: [
     "Nur'un söylediğine göre yarış sabahları şifreyi değiştiriyordu. Bugünkü yarışta üstünde ne yazıyordu?",
-    "Göğüs numarası F1907. Harfi at: 1907.",
+    "Göğüs numarası F2614. Harfi at: 2614.",
   ],
   date: "Pazar, 25 Nisan", dateShort: "Paz 25 Nis", clock: '11:40', battery: 61,
   rain: false, wifi: 'HotelYenikapi_Guest', device: 'Nova 8',
   weather: { temp: '21°', place: "Fatih, güneşli", city: "Fatih", now: "Güneşli · Hissedilen 23°", desc: "Öğleden sonra 24°, rüzgâr hafif", note: "Sabah 08:30'da 17°, 10:00'da 21°. Nem %78. Uzun mesafe için ağır bir sabah." },
   map: { street: 'Kennedy Cd.', water: 'Marmara' },
-  lock: [['Nur abla (3)', "GÜL NEREDESİN HASTANEDE MİSİN", '10:02'], ['Takım Gül 🏃‍♀️ (9)', "Yılmaz Hoca: arkadaşlar kimse basına bir şey söylemesin", '09:55'], ['Yarış Takip', "F1907 · 17 km: kayıt alınamadı", '09:31', 'sms']],
+  lock: [['Nur abla (3)', "GÜL NEREDESİN HASTANEDE MİSİN", '10:02'], ['Takım Gül 🏃‍♀️ (9)', "Yılmaz Hoca: arkadaşlar kimse basına bir şey söylemesin", '09:55'], ['Yarış Takip', "F2614 · 17 km: kayıt alınamadı", '09:31', 'sms']],
   question: "Gül Yıldız'ın ölümünden kim sorumlu?",
   room: 'Sorgu odası · Fatih Emniyet · 14:40',
   victim: {
@@ -30,13 +30,13 @@ export const CASE = {
     age: 27,
     job: 'Milli atlet, uzun mesafe',
     facts: [
-      ["Yarış kaydı", "İstanbul Yarı Maratonu 2027 · Elit kadınlar · Göğüs no. F1907"],
+      ["Yarış kaydı", "İstanbul Yarı Maratonu 2027 · Elit kadınlar · Göğüs no. F2614"],
       ["Bulunduğu", "25 Nisan 09:29, Sarayburnu, 17. km · 10:25'te Cerrahpaşa'da öldü"],
       ["Kız kardeşi Nur", "\"Her yarışın sabahı telefon şifresini göğüs numarası yapardı. Uğur getiriyor derdi. Harfleri sevmezdi.\""],
     ],
     reportTitle: 'Adli tıp ön raporu',
     coroner: "Ölüm 10:25. Ölümcül kalp ritim bozukluğu. Kanda yüksek dozda yasaklı bir uyarıcı ve bir idrar söktürücü. Midede yaklaşık 200 ml sporcu içeceği; maddenin çöküşten 10–15 dakika önce, yani 15. km civarında alındığıyla uyumlu.",
-    pin: '1907',
+    pin: '2614',
     lockType: 'pin',
   },
   suspects: [
@@ -248,10 +248,10 @@ export const MAILS = [
 ];
 
 export const SMS = [
-  { from: 'Yarış Takip', text: 'Gül Yıldız (F1907) · 17 km: kayıt alınamadı.', time: '25 Nis 09:31' },
-  { from: 'Yarış Takip', text: 'Gül Yıldız (F1907) · 15 km: 50:04 (09:20:04)', time: '25 Nis 09:20' },
-  { from: 'Yarış Takip', text: 'Gül Yıldız (F1907) · 10 km: 33:21 (09:03:21)', time: '25 Nis 09:03' },
-  { from: 'Yarış Takip', text: 'F1907 · Start 08:30:00. İyi koşular!', time: '25 Nis 08:30' },
+  { from: 'Yarış Takip', text: 'Gül Yıldız (F2614) · 17 km: kayıt alınamadı.', time: '25 Nis 09:31' },
+  { from: 'Yarış Takip', text: 'Gül Yıldız (F2614) · 15 km: 50:04 (09:20:04)', time: '25 Nis 09:20' },
+  { from: 'Yarış Takip', text: 'Gül Yıldız (F2614) · 10 km: 33:21 (09:03:21)', time: '25 Nis 09:03' },
+  { from: 'Yarış Takip', text: 'F2614 · Start 08:30:00. İyi koşular!', time: '25 Nis 08:30' },
   { from: 'Sporlab', text: 'SL-4471 numaralı numunenizin raporu hazırdır. Ayrıntılar e-postanızda.', time: '22 Nis 16:40' },
 ];
 
@@ -265,7 +265,7 @@ export const NOTES = [
 export const PHOTOS = [
   { id: 'p_bottles', art: 'bottle|GÜL 5 · 10 · 15 · 20·dördü de mavi kapak', date: '25 Nis 2027', time: '06:52', file: 'IMG_20270425_065214.jpg', cam: 'Arka kamera', size: '2,9 MB', loc: 'Otel lobisi, Yenikapı', ev: 'bottles_hotel' },
   { id: 'p_drop', art: 'group|ÖZEL İÇECEK ÇADIRI · YENİKAPI|day', date: '25 Nis 2027', time: '07:18', file: 'IMG_20270425_071803.jpg', cam: 'Arka kamera', size: '3,2 MB', loc: 'Yenikapı start alanı', ev: 'ebru_droppoint' },
-  { id: 'p_start', art: 'portrait|F1907 · start çizgisi|day|#D6456B', date: '25 Nis 2027', time: '08:21', file: 'IMG_20270425_082140.jpg', cam: 'Ön kamera', size: '2,1 MB', loc: 'Yenikapı start alanı' },
+  { id: 'p_start', art: 'portrait|F2614 · start çizgisi|day|#D6456B', date: '25 Nis 2027', time: '08:21', file: 'IMG_20270425_082140.jpg', cam: 'Ön kamera', size: '2,1 MB', loc: 'Yenikapı start alanı' },
   { id: 'p_ampul', art: 'bottle|FERRO-K·2 ml · "her pazartesi"', date: '19 Nis 2027', time: '08:40', file: 'IMG_20270419_084011.jpg', cam: 'Arka kamera', size: '2,4 MB', loc: 'Ataşehir', ev: 'ampul_photo' },
   { id: 'p_track', art: 'map|tempo 21,1 km · 1:11:02', date: '17 Nis 2027', time: '07:50', file: 'Screenshot_20270417_075012.png', cam: 'Ekran görüntüsü', size: '0,3 MB', loc: 'Belgrad Ormanı' },
   { id: 'p_kamp', art: 'mountain|KASTAMONU 2015|day', date: '14 Ağu 2015', time: '06:10', file: 'IMG_20150814_061002.jpg', cam: 'Eski telefon yedeği', size: '1,2 MB', loc: 'Ilgaz' },
@@ -296,7 +296,7 @@ export const FIND = [
 export const NOTIF_HISTORY = [
   { app: 'Sohbet', who: 'Nur abla', text: 'GÜL NEREDESİN HASTANEDE MİSİN', time: '10:02' },
   { app: 'Sohbet', who: 'Takım Gül', text: 'Yılmaz Hoca: arkadaşlar kimse basına bir şey söylemesin…', time: '09:55' },
-  { app: 'Mesajlar', who: 'Yarış Takip', text: 'F1907 · 17 km: kayıt alınamadı', time: '09:31' },
+  { app: 'Mesajlar', who: 'Yarış Takip', text: 'F2614 · 17 km: kayıt alınamadı', time: '09:31' },
   { app: 'Kare', who: 'kaan.fizyo', text: 'bir hikâye paylaştı', time: '09:20' },
   { app: 'Sohbet', who: 'Takım Gül', text: 'Yılmaz Hoca: 10\'dayım, gül geçti, uçuyor 🔥', time: '09:06' },
   { app: 'Sohbet', who: 'Takım Gül', text: 'Kaan: hoca 15\'e uğradı, buzluğu getirdi…', time: '09:01' },

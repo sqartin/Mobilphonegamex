@@ -16,13 +16,13 @@ export const CASE = {
   phone: "Pulled out of the running armband on Gül's arm. There's still a race-tracking notification on the screen. Locked with a four-digit PIN.",
   pinHints: [
     "Nur says she changed her passcode every race morning. What was written on her today?",
-    "Her bib number was F1907. Drop the letter: 1907.",
+    "Her bib number was F2614. Drop the letter: 2614.",
   ],
   date: "Sunday, 25 April", dateShort: "Sun 25 Apr", clock: '11:40', battery: 61,
   rain: false, wifi: 'HotelYenikapi_Guest', device: 'Nova 8',
   weather: { temp: '21°', place: "Fatih, sunny", city: "Fatih", now: "Sunny · Feels like 23°", desc: "24° in the afternoon, light wind", note: "17° at 08:30, 21° by 10:00. Humidity 78%. A heavy morning for distance running." },
   map: { street: 'Kennedy Cd.', water: 'Marmara' },
-  lock: [['Nur (3)', "GÜL WHERE ARE YOU ARE YOU AT THE HOSPITAL", '10:02'], ['Team Gül 🏃‍♀️ (9)', "Coach Yılmaz: nobody says anything to the press", '09:55'], ['Race Tracker', "F1907 · 17 km: no reading", '09:31', 'sms']],
+  lock: [['Nur (3)', "GÜL WHERE ARE YOU ARE YOU AT THE HOSPITAL", '10:02'], ['Team Gül 🏃‍♀️ (9)', "Coach Yılmaz: nobody says anything to the press", '09:55'], ['Race Tracker', "F2614 · 17 km: no reading", '09:31', 'sms']],
   question: "Who is responsible for Gül Yıldız's death?",
   room: 'Interview room · Fatih Police · 14:40',
   victim: {
@@ -30,13 +30,13 @@ export const CASE = {
     age: 27,
     job: 'National team distance runner',
     facts: [
-      ["Race entry", "Istanbul Half Marathon 2027 · Elite women · Bib F1907"],
+      ["Race entry", "Istanbul Half Marathon 2027 · Elite women · Bib F2614"],
       ["Found", "25 April 09:29, Sarayburnu, km 17 · died 10:25 at Cerrahpaşa"],
       ["Her sister Nur", "\"Every race morning she made her phone passcode her bib number. Said it was lucky. She hated letters.\""],
     ],
     reportTitle: 'Preliminary forensic report',
     coroner: "Died 10:25. Fatal cardiac arrhythmia. High dose of a banned stimulant and a diuretic in the blood. About 200 ml of sports drink in the stomach; consistent with the substance being taken 10–15 minutes before the collapse, i.e. around km 15.",
-    pin: '1907',
+    pin: '2614',
     lockType: 'pin',
   },
   suspects: [
@@ -248,10 +248,10 @@ export const MAILS = [
 ];
 
 export const SMS = [
-  { from: 'Race Tracker', text: 'Gül Yıldız (F1907) · 17 km: no reading.', time: '25 Apr 09:31' },
-  { from: 'Race Tracker', text: 'Gül Yıldız (F1907) · 15 km: 50:04 (09:20:04)', time: '25 Apr 09:20' },
-  { from: 'Race Tracker', text: 'Gül Yıldız (F1907) · 10 km: 33:21 (09:03:21)', time: '25 Apr 09:03' },
-  { from: 'Race Tracker', text: 'F1907 · Start 08:30:00. Have a good race!', time: '25 Apr 08:30' },
+  { from: 'Race Tracker', text: 'Gül Yıldız (F2614) · 17 km: no reading.', time: '25 Apr 09:31' },
+  { from: 'Race Tracker', text: 'Gül Yıldız (F2614) · 15 km: 50:04 (09:20:04)', time: '25 Apr 09:20' },
+  { from: 'Race Tracker', text: 'Gül Yıldız (F2614) · 10 km: 33:21 (09:03:21)', time: '25 Apr 09:03' },
+  { from: 'Race Tracker', text: 'F2614 · Start 08:30:00. Have a good race!', time: '25 Apr 08:30' },
   { from: 'Sporlab', text: 'The report for your sample SL-4471 is ready. Details in your email.', time: '22 Apr 16:40' },
 ];
 
@@ -265,7 +265,7 @@ export const NOTES = [
 export const PHOTOS = [
   { id: 'p_bottles', art: 'bottle|GÜL 5 · 10 · 15 · 20·all four blue caps', date: '25 Apr 2027', time: '06:52', file: 'IMG_20270425_065214.jpg', cam: 'Rear camera', size: '2.9 MB', loc: 'Hotel lobby, Yenikapı', ev: 'bottles_hotel' },
   { id: 'p_drop', art: 'group|PERSONAL DRINKS TENT · YENİKAPI|day', date: '25 Apr 2027', time: '07:18', file: 'IMG_20270425_071803.jpg', cam: 'Rear camera', size: '3.2 MB', loc: 'Yenikapı start area', ev: 'ebru_droppoint' },
-  { id: 'p_start', art: 'portrait|F1907 · start line|day|#D6456B', date: '25 Apr 2027', time: '08:21', file: 'IMG_20270425_082140.jpg', cam: 'Front camera', size: '2.1 MB', loc: 'Yenikapı start area' },
+  { id: 'p_start', art: 'portrait|F2614 · start line|day|#D6456B', date: '25 Apr 2027', time: '08:21', file: 'IMG_20270425_082140.jpg', cam: 'Front camera', size: '2.1 MB', loc: 'Yenikapı start area' },
   { id: 'p_ampul', art: 'bottle|FERRO-K·2 ml · "every monday"', date: '19 Apr 2027', time: '08:40', file: 'IMG_20270419_084011.jpg', cam: 'Rear camera', size: '2.4 MB', loc: 'Ataşehir', ev: 'ampul_photo' },
   { id: 'p_track', art: 'map|tempo 21.1 km · 1:11:02', date: '17 Apr 2027', time: '07:50', file: 'Screenshot_20270417_075012.png', cam: 'Screenshot', size: '0.3 MB', loc: 'Belgrad Forest' },
   { id: 'p_kamp', art: 'mountain|KASTAMONU 2015|day', date: '14 Aug 2015', time: '06:10', file: 'IMG_20150814_061002.jpg', cam: 'Old phone backup', size: '1.2 MB', loc: 'Ilgaz' },
@@ -296,7 +296,7 @@ export const FIND = [
 export const NOTIF_HISTORY = [
   { app: 'Chat', who: 'Nur', text: 'GÜL WHERE ARE YOU ARE YOU AT THE HOSPITAL', time: '10:02' },
   { app: 'Chat', who: 'Team Gül', text: 'Coach Yılmaz: everyone, nobody says anything to the press…', time: '09:55' },
-  { app: 'Messages', who: 'Race Tracker', text: 'F1907 · 17 km: no reading', time: '09:31' },
+  { app: 'Messages', who: 'Race Tracker', text: 'F2614 · 17 km: no reading', time: '09:31' },
   { app: 'Kare', who: 'kaan.fizyo', text: 'shared a story', time: '09:20' },
   { app: 'Chat', who: 'Team Gül', text: 'Coach Yılmaz: im at 10, gül just passed, flying 🔥', time: '09:06' },
   { app: 'Chat', who: 'Team Gül', text: 'Kaan: coach came by 15, brought the cooler…', time: '09:01' },
