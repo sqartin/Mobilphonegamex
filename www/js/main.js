@@ -90,6 +90,13 @@ export function nowStr() {
   const tot = h0 * 60 + m0 + Math.floor((Date.now() - startClock) / 60000);
   return `${String(Math.floor(tot / 60) % 24).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
 }
+const WALLS = ['sea||dusk', 'mountain||night', 'street||rain', 'building||night', 'forest||dusk', 'sea||night', 'mountain||snow', 'street||dusk', 'building||dusk'];
+const WALL = CASE.wall || (CASE.id === 1 ? 'wallpaper' : WALLS[(CASE.id || 0) % WALLS.length]);
+{
+  const bt = CASE.battery ?? 14;
+  $('#sb-time').textContent = nowStr(); $('#sb-pct').textContent = bt + '%';
+  const bi = $('#sb-batt i'); if (bi) { bi.style.width = bt + '%'; bi.style.background = bt <= 20 ? '#FF5A4E' : '#fff'; }
+}
 setInterval(() => { $('#sb-time').textContent = nowStr(); const lc = $('.lock-clock .t'); if (lc) lc.textContent = nowStr(); }, 5000);
 
 // ---------------- Başlık ekranı / ana menü ----------------
@@ -250,7 +257,7 @@ function buildLock() {
   $('#navbar').classList.add('locked');
   const LT = CASE.victim.lockType || 'pin', PL = CASE.victim.pin.length;
   const n = (ic, color, who, text, t) => `<div class="lnotif"><div class="ic" style="background:${color}">${ic}</div><div><b>${who}</b><span>${text}</span></div><small>${t}</small></div>`;
-  el.innerHTML = `<div class="wall">${art('wallpaper')}</div>
+  el.innerHTML = `<div class="wall">${art(WALL)}</div>
     <div class="lock-layer">
       <div class="lock-clock"><div class="t">${nowStr()}</div><div class="d">${CASE.date}</div></div>
       <div class="lock-notifs">
@@ -378,7 +385,7 @@ function iconHTML(id) {
 
 function buildHome(animate) {
   const el = $('#home');
-  el.innerHTML = `<div class="wall">${art('wallpaper')}</div>
+  el.innerHTML = `<div class="wall">${art(WALL)}</div>
     <div class="home-inner ${animate ? 'enter' : ''}">
       <div class="widget"><div class="wt">${nowStr()}</div><div class="wd">${CASE.dateShort} · ${IC.weather} ${CASE.weather?.temp || ''} ${CASE.weather?.place || ''}</div></div>
       <div class="grid">${HOME_ORDER.map(iconHTML).join('')}</div>

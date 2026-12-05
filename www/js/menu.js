@@ -3,7 +3,7 @@ import { settings, setSetting, t, LANG, applyBodyFlags } from './settings.js';
 import { IC } from './icons.js';
 import { initAudio, sfx, vibrate } from './audio.js';
 
-const VERSION = '1.2';
+const VERSION = '2.0';
 let layer = null;
 
 function host() {
