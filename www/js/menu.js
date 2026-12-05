@@ -3,7 +3,7 @@ import { settings, setSetting, t, LANG, applyBodyFlags } from './settings.js';
 import { IC } from './icons.js';
 import { initAudio, sfx, vibrate } from './audio.js';
 
-const VERSION = '1.1';
+const VERSION = '1.2';
 let layer = null;
 
 function host() {
@@ -128,7 +128,7 @@ export const HOWTO = () => `
     <li><b>${t('Uygulamaları incele')}</b>${t('Mesajlar, fotoğraflar, aramalar, e-postalar, notlar, ses kayıtları. Her şey ipucu olabilir.')}</li>
     <li><b>${t('Delil topla')}</b>${t('Önemli bir şeyin yanındaki işaret simgesine dokun; dosyaya eklenir.')}</li>
     <li><b>${t('Saatleri karşılaştır')}</b>${t('Zaman çizelgesi, kimin nerede olduğunu gösterir. Mazereti doğrulanan şüpheliler işaretlenir.')}</li>
-    <li><b>${t('Suçla')}</b>${t('En az 5 delille savcıya git: kim, neden ve en güçlü üç delil. Tek hakkın var.')}</li>
+    <li><b>${t('Suçla')}</b>${t('En az 5 delille şüpheliyi sorguya al. İfadesindeki her yalanı doğru delille çürüt; üç yanlışta sorgu biter.')}</li>
   </ol>
   <p class="muted">${t('Geri, ana ekran ve son uygulamalar tuşları gerçek bir telefondaki gibi çalışır. Takılırsan dosyadaki İpucu sekmesine bak.')}</p>`;
 

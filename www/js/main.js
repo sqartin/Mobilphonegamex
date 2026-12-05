@@ -80,7 +80,9 @@ export function toast(text, type = 'os', ms = 2400, label) {
   $('#toasts').appendChild(el);
   const all = $('#toasts').children;
   if (all.length > 2) all[0].remove();
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 350); }, ms);
+  const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 350); };
+  setTimeout(hide, ms);
+  el.onclick = hide; // dokununca kapanır, ekranı kapatmasın
 }
 
 // ---------------- Saat ----------------
@@ -116,7 +118,7 @@ function showTitle() {
         </div>
       </div>
     </div>
-    <div class="tfoot">${LANG === 'en' ? 'EN' : 'TR'} · v1.1</div>
+    <div class="tfoot">${LANG === 'en' ? 'EN' : 'TR'} · v1.2</div>
     <div class="shutter"></div>`;
   el.classList.add('on');
   stopBackdrop && stopBackdrop();
@@ -411,7 +413,7 @@ try { window.Capacitor?.Plugins?.App?.addListener('backButton', back); } catch (
 
 // ---------------- Vaka dosyası ----------------
 let caseTab = 'victim';
-let accuse = { who: null, why: null, proof: [] };
+let accuse = { who: null, why: null };
 
 function openCase(tab) {
   initAudio();
@@ -477,46 +479,103 @@ function renderAccuse(body) {
     return;
   }
   const ch = (group, list, sel) => `<div class="choices">${list.map((o) => `<button class="choice ${sel === o.id ? 'on' : ''}" data-g="${group}" data-id="${o.id}"><span class="box"></span>${o.label}</button>`).join('')}</div>`;
-  body.innerHTML = `<p class="muted">${t('Savcı kararını sunduğun delillere göre verecek. Tek hakkın var.')}</p>
+  body.innerHTML = `<p class="muted">${t('Şüpheliyi sorguya alacaksın. Onun ifadesindeki her yalanı bir delille çürütmen gerekecek. Üç yanlış delilde savcı sorguyu bitirir.')}</p>
     <h3>${t("Deniz'in ölümünden kim sorumlu?")}</h3>${ch('who', ACCUSE.who, accuse.who)}
     <h3>${t('Sebep')}</h3>${ch('why', ACCUSE.why, accuse.why)}
-    <h3>${t('En güçlü üç delilin')} (${accuse.proof.length}/3)</h3>
-    <div class="choices">${state.evidence.map((id) => `<button class="choice ${accuse.proof.includes(id) ? 'on' : ''}" data-g="proof" data-id="${id}"><span class="box"></span><span>${EVIDENCE[id].title}<small>${EVIDENCE[id].app} · ${EVIDENCE[id].time}</small></span></button>`).join('')}</div>
-    <button class="fbtn" id="do-accuse" ${accuse.who && accuse.why && accuse.proof.length === 3 ? '' : 'disabled'}>${t('Savcıya sun')}</button>`;
+    <button class="fbtn" id="do-accuse" ${accuse.who && accuse.why ? '' : 'disabled'}>${accuse.who === 'accident' ? t('Dosyayı kapat') : t('Sorguya al')}</button>`;
   body.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
     const g = b.dataset.g, id = b.dataset.id; sfx.key();
-    if (g === 'proof') {
-      const i = accuse.proof.indexOf(id);
-      if (i >= 0) accuse.proof.splice(i, 1); else if (accuse.proof.length < 3) accuse.proof.push(id); else { toast(t('En fazla üç delil seçebilirsin.'), 'os', 1600); return; }
-    } else accuse[g] = accuse[g] === id ? null : id;
+    accuse[g] = accuse[g] === id ? null : id;
     const st = body.scrollTop; renderAccuse(body); body.scrollTop = st;
   });
   const go = $('#do-accuse');
-  if (go) go.onclick = () => { closeCase(); setTimeout(() => showEnding(), 400); };
+  if (go) go.onclick = () => {
+    closeCase();
+    const ok = accuse.who === ACCUSE.answer.who && accuse.why === ACCUSE.answer.why;
+    setTimeout(() => (ok ? interrogate() : showEnding(accuse.who === ACCUSE.answer.who ? 'motive' : 'wrong')), 400);
+  };
+}
+
+// ---------------- Sorgu ----------------
+function interrogate() {
+  stopLive();
+  const el = $('#ending');
+  const claims = ACCUSE.claims;
+  let i = 0, strikes = 0, sel = null, msg = '';
+  const MAX = 3;
+  el.classList.add('on'); el.scrollTop = 0;
+  setRain(0.02);
+  const draw = (fresh = true) => {
+    const c = claims[i];
+    el.innerHTML = `<div class="interro">
+      <header><div><small>${t('Sorgu odası · Kadıköy Emniyet · 09:10')}</small><b>${t('İfade')} ${i + 1}/${claims.length}</b></div>
+        <div class="pat" aria-label="${t('Savcının sabrı')}">${Array.from({ length: MAX }, (_, k) => `<i class="${k < MAX - strikes ? 'on' : ''}"></i>`).join('')}<span>${t('Savcının sabrı')}</span></div></header>
+      <div class="suspect"><div class="mug">E</div><div><b>Ece Tunç</b><small>${t('Şüpheli')}</small></div></div>
+      <blockquote class="claim ${fresh ? 'type' : ''}">“${c.text}”</blockquote>
+      <div class="ask">${t('Bu ifadeyi hangi delil çürütüyor?')}</div>${msg ? `<div class="pros">${msg}</div>` : ''}
+      <div class="evpick">${state.evidence.map((id) => `<button class="pk ${sel === id ? 'on' : ''}" data-id="${id}"><b>${EVIDENCE[id].title}</b><small>${EVIDENCE[id].app} · ${EVIDENCE[id].time}</small></button>`).join('')}</div>
+      <div class="ibar"><button class="ghostb" data-a="quit">${t('Geri çekil')}</button><button class="tbtn sm" data-a="present" ${sel ? '' : 'disabled'}>${t('Delili sun')}</button></div>
+    </div>`;
+    if (fresh) { sfx.notif(); }
+    el.querySelectorAll('.pk').forEach((b) => b.onclick = () => { sel = sel === b.dataset.id ? null : b.dataset.id; sfx.key(); vibrate(8); const st = el.scrollTop; draw(false); el.scrollTop = st; });
+    el.querySelector('[data-a=quit]').onclick = () => { sfx.tap(); confirmSheet(t('Geri çekil'), t('Sorgu biter ve Ece serbest kalır. Telefona dönüp daha fazla delil arayabilirsin.'), t('Geri çekil'), () => showEnding('weak', strikes)); };
+    el.querySelector('[data-a=present]').onclick = present;
+  };
+  const present = () => {
+    const c = claims[i];
+    const box = el.querySelector('.interro');
+    if (c.ok.includes(sel)) {
+      sfx.evidence(); vibrate([30, 60, 80]);
+      box.insertAdjacentHTML('beforeend', `<div class="objection"><span>${t('ÇELİŞKİ')}</span></div>`);
+      setTimeout(() => {
+        el.innerHTML = `<div class="interro"><header><div><small>${t('Sorgu odası · Kadıköy Emniyet · 09:10')}</small><b>${t('İfade')} ${i + 1}/${claims.length}</b></div></header>
+          <div class="suspect"><div class="mug shaken">E</div><div><b>Ece Tunç</b><small>${t('Şüpheli')}</small></div></div>
+          <blockquote class="claim struck">“${c.text}”</blockquote>
+          <div class="shown">${IC.bookmarkF}<span>${EVIDENCE[sel].title}</span></div>
+          <blockquote class="claim reply type">“${c.reply}”</blockquote>
+          <div class="ibar"><span></span><button class="tbtn sm" data-a="next">${i + 1 < claims.length ? t('Devam') : t('Sorguyu bitir')}</button></div></div>`;
+        el.scrollTop = 0;
+        el.querySelector('[data-a=next]').onclick = () => { sfx.tap(); i++; sel = null; msg = ''; if (i < claims.length) draw(); else showEnding('ok', strikes); };
+      }, 1100);
+    } else {
+      strikes++; sfx.error(); vibrate(160);
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      const lines = [t('Savcı: "Bu, söylediğini çürütmüyor. Başka bir şeyin var mı?"'), t('Ece\'nin avukatı gülümsüyor: "Müvekkilim bununla ne alakası olduğunu soruyor."'), t('Savcı dosyayı kapatıyor: "Yeter. Elimizde bir şey yok."')];
+      msg = lines[Math.min(strikes, MAX) - 1];
+      if (strikes >= MAX) { setTimeout(() => showEnding('weak', strikes), 1600); return; }
+      sel = null; setTimeout(() => { const st = el.scrollTop; draw(false); el.scrollTop = st; }, 500);
+    }
+  };
+  draw();
 }
 
 // ---------------- Final ----------------
-function showEnding() {
+function rank(strikes) {
+  const keys = Object.keys(EVIDENCE).filter((k) => EVIDENCE[k].key);
+  const keyFound = state.evidence.filter((k) => EVIDENCE[k].key).length;
+  const score = Math.max(0, Math.round(100 - strikes * 15 - state.hint * 6 - (keys.length - keyFound) * 3));
+  const title = score >= 90 ? t('Başkomiser') : score >= 70 ? t('Komiser') : score >= 50 ? t('Komiser yardımcısı') : t('Stajyer');
+  return { score, title };
+}
+
+function showEnding(kind, strikes = 0) {
   stopLive();
-  const whoOk = accuse.who === ACCUSE.answer.who;
-  const whyOk = accuse.why === ACCUSE.answer.why;
-  const keyN = accuse.proof.filter((id) => EVIDENCE[id].key).length;
   const el = $('#ending');
   let verdict, cls, title, paras, showArt = false;
-  if (whoOk && whyOk && keyN >= 2) {
+  if (kind === 'ok') {
     verdict = t('Dava çözüldü'); cls = 'ok'; showArt = true;
-    title = t('Ece Tunç sabah 09:40\'ta gözaltına alındı.');
+    title = t('Ece Tunç sabah 09:40\'ta tutuklandı.');
     paras = [
-      t('Konum kaydını, şemsiye fotoğrafını ve ses kaydını görünce uzun süre konuşmadı. Sonra anlattı.'),
+      t('Son sorudan sonra uzun süre konuşmadı. Sonra anlattı.'),
       t('Deniz\'i ikna etmeye gitmişti. Deniz\'in konuşmayı kaydettiğini fark edince telefonu almaya çalıştı, bileklerinden tuttu. Boğuşurken Deniz merdivenden düştü.'),
-      t('Haluk Bey kapısını açtığında Ece karanlıkta telefonu arıyordu. Bulamadı; telefon kaloriferin arkasına kaymıştı. Koşarak indi. Eve gidince "uyumuşum" diye yazdı, konum paylaşımını kapattı, mesajlarını sildi.'),
+      t('Haluk Bey kapısını açtığında Ece karanlıkta telefonu arıyordu. Bulamadı; telefon kaloriferin arkasına kaymıştı. Koşarak indi. Eve gidince "uyumuşum" diye yazdı, konum paylaşımını kapattı, mesajlarını sildi, ham dosyayı buluttan silmeye çalıştı.'),
       t('Jüri ödülü geri aldı. "Galata\'da Martı" bir ay sonra Erkmen Galeri\'de, Deniz Aras adıyla sergilendi.'),
     ];
-  } else if (whoOk) {
+  } else if (kind === 'weak' || kind === 'motive') {
     verdict = t('Yetersiz delil'); cls = 'mid';
     title = t('Doğru kişi, ama savcı ikna olmadı.');
     paras = [
-      whyOk ? t('Sebebi doğru buldun. Ama sunduğun deliller Ece\'nin o saatte binada olduğunu kanıtlamıyor.') : t('Ece\'den şüphelenmekte haklıydın, ama sebebi yanlış kurdun. Avukatı bunu hemen kullandı.'),
+      kind === 'motive' ? t('Ece\'den şüphelenmekte haklıydın, ama sebebi yanlış kurdun. Avukatı bunu hemen kullandı.') : t('Ece\'nin ifadesindeki yalanları çürütemedin. Avukatı onu bir saat içinde çıkardı.'),
       t('Ece serbest bırakıldı. Telefona dönüp onu olay yerine bağlayan delilleri bulabilirsin.'),
     ];
   } else {
@@ -531,19 +590,22 @@ function showEnding() {
     paras = [wrong[accuse.who] || '', t('Telefona dönüp saatleri yeniden karşılaştırabilirsin.')];
   }
   const total = Object.keys(EVIDENCE).length, keys = Object.keys(EVIDENCE).filter((k) => EVIDENCE[k].key).length, keyFound = state.evidence.filter((k) => EVIDENCE[k].key).length;
+  const r = kind === 'ok' ? rank(strikes) : null;
+  const mins = Math.max(1, Math.round((state.play || 0) / 60));
+  if (r) { const best = +localStorage.getItem('sonkare.best') || 0; if (r.score > best) localStorage.setItem('sonkare.best', r.score); }
   el.innerHTML = `<div class="end-inner"><div class="verdict ${cls}">${verdict}</div><h2>${title}</h2>
     ${showArt ? `<div class="end-art" style="animation-delay:.7s">${art('gull')}<div class="credit">${t("Galata'da Martı · Fotoğraf: Deniz Aras")}</div></div>` : ''}
     ${paras.map((p, i) => `<p style="animation-delay:${0.9 + i * 0.4}s">${p}</p>`).join('')}
-    <div class="score" style="animation-delay:${1.1 + paras.length * 0.4}s"><span>${t('Bulunan delil')}</span><b>${state.evidence.length} / ${total}</b><span>${t('Kilit delil')}</span><b>${keyFound} / ${keys}</b><span>${t('Kullanılan ipucu')}</span><b>${state.hint}</b></div>
+    ${r ? `<div class="rank" style="animation-delay:${1.1 + paras.length * 0.4}s"><small>${t('Rütben')}</small><b>${r.title}</b><span>${r.score} / 100</span></div>` : ''}
+    <div class="score" style="animation-delay:${1.2 + paras.length * 0.4}s"><span>${t('Bulunan delil')}</span><b>${state.evidence.length} / ${total}</b><span>${t('Kilit delil')}</span><b>${keyFound} / ${keys}</b>${kind === 'ok' ? `<span>${t('Yanlış delil')}</span><b>${strikes}</b>` : ''}<span>${t('Kullanılan ipucu')}</span><b>${state.hint}</b><span>${t('Süre')}</span><b>${t('{n} dk', { n: mins })}</b></div>
     ${cls === 'ok' ? `<button class="tbtn" data-a="title">${t('Ana menü')}</button>` : `<button class="tbtn" data-a="retry">${t('Telefona dön')}</button>`}
   </div>`;
   el.classList.add('on'); el.scrollTop = 0;
-  if (cls === 'ok') { state.solved = true; save(); sfx.unlock(); stopRain(); } else { sfx.thud(); }
+  if (cls === 'ok') { state.solved = true; save(); sfx.unlock(); stopRain(); } else { sfx.thud(); setRain(0.05); }
   el.querySelector('[data-a]').onclick = (e) => {
     sfx.tap(); el.classList.remove('on');
-    accuse = { who: null, why: null, proof: [] };
+    accuse = { who: null, why: null };
     if (e.currentTarget.dataset.a === 'title') { toMenu(); showTitle(); } else startLive();
-
   };
 }
 

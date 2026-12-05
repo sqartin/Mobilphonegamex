@@ -40,6 +40,7 @@ export const EVIDENCE = {
   haluk_noise:    { title: 'Haluk: "something fell on the stairs"', time: '22 Nov 23:42', note: 'The fall was around 23:42. Someone ran down.', app: 'Chat' },
   ece_alibi_msg:  { title: 'Ece: "was asleep lol just saw this"', time: '22 Nov 23:52', note: 'Written ten minutes after it happened.', app: 'Chat', key: true },
   haluk_eviction: { title: 'Building management: Haluk Bey\'s complaint', time: '15 Nov 11:02', note: 'Haluk and Deniz didn\'t get along. But that\'s not enough of a motive for murder.', app: 'Mail' },
+  cloud_delete:   { title: 'Ece tried to delete the raw file 17 min after the death', time: '22 Nov 23:58', note: 'Bulut Foto: "DSC_4471.NEF could not be deleted, you are not the album owner." At the time she says she was asleep.', app: 'Bulut Foto', key: true },
   spare_key:      { title: 'Note: Ece has the spare key', time: '—', note: 'Ece could get into the building and the flat whenever she wanted.', app: 'Notes', key: true },
 };
 
@@ -51,7 +52,23 @@ export const HINTS = [
   'The notifications for the deleted messages had already reached the phone. Settings > Notifications.',
   'Who was Deniz sharing her location with? Check the Find app.',
   'There\'s a recording from that night in Voice Recorder.',
+  'Bulut Foto asks for a verification code. It came by text: check the Messages app.',
 ];
+
+export const CLOUD = {
+  code: '448190',
+  album: 'Karaköy 2 October',
+  members: 'You, Ece Tunç',
+  files: ['DSC_4466.NEF', 'DSC_4468.NEF', 'DSC_4471.NEF', 'DSC_4473.NEF'],
+  log: [
+    { who: 'Ece Tunç', text: 'tried to delete DSC_4471.NEF. Denied: not the album owner.', time: '22 Nov 23:58', dev: 'iPhone · Moda, Kadıköy', ev: 'cloud_delete', alert: true },
+    { who: 'Ece Tunç', text: 'tried to delete DSC_4471.NEF. Denied.', time: '22 Nov 23:57', dev: 'iPhone · Moda, Kadıköy', alert: true },
+    { who: 'You', text: 'shared DSC_4471.NEF with murat@erkmengaleri.art.', time: '22 Nov 21:29', dev: 'Nova 8' },
+    { who: 'You', text: 'signed in from a new device (verification code).', time: '22 Nov 21:28', dev: 'Nova 8' },
+    { who: 'Ece Tunç', text: 'downloaded 14 files: DSC_4462 – DSC_4475.', time: '03 Oct 09:12', dev: 'MacBook', ev: 'album_download' },
+    { who: 'You', text: 'shared the album "Karaköy 2 October" with Ece Tunç.', time: '02 Oct 22:40', dev: 'Nova 8' },
+  ],
+};
 
 // Chat: [from ('me' | 'them' | name), text, time, extra]
 export const CHATS = [
@@ -309,4 +326,10 @@ export const ACCUSE = {
     { id: 'money', label: 'Debt' },
   ],
   answer: { who: 'ece', why: 'photo' },
+  claims: [
+    { text: 'I was home that night. I watched a film and went to bed early. I even posted a story, look.', ok: ['location', 'ece_story', 'umbrella_photo', 'cloud_delete'], reply: 'The location... My phone shows weird places sometimes. Maybe it\'s an old record.' },
+    { text: 'Even if I went, I couldn\'t have got in. Deniz wouldn\'t open the door, she didn\'t want to talk to me.', ok: ['spare_key', 'deleted_msgs'], reply: 'The key... I forgot to give it back. That doesn\'t prove anything.' },
+    { text: 'I took that gull photo. Deniz was jealous, she made the whole thing up.', ok: ['raw_original', 'album_download', 'cloud_delete'], reply: 'I... The album was shared. Everyone took things from it.' },
+    { text: 'Whatever happened on those stairs, I wasn\'t there. Deniz fell. It was an accident.', ok: ['voice'], reply: '...She said let go. I only wanted the phone. I didn\'t push her. I swear I didn\'t push her.' },
+  ],
 };

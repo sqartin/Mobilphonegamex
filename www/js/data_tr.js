@@ -40,6 +40,7 @@ export const EVIDENCE = {
   haluk_noise:    { title: 'Haluk: "merdivende bir şey düştü"', time: '22 Kas 23:42', note: 'Düşme 23:42 civarı. Biri koşarak inmiş.', app: 'Sohbet' },
   ece_alibi_msg:  { title: 'Ece: "uyumuşum ya şimdi gördüm"', time: '22 Kas 23:52', note: 'Olaydan on dakika sonra yazılmış.', app: 'Sohbet', key: true },
   haluk_eviction: { title: 'Yönetim: Haluk Bey\'in şikâyeti', time: '15 Kas 11:02', note: 'Haluk ile Deniz arası kötü. Ama cinayet için yeterli bir sebep değil.', app: 'E-posta' },
+  cloud_delete:   { title: 'Ece, ölümden 17 dk sonra ham dosyayı silmeye çalıştı', time: '22 Kas 23:58', note: 'Bulut Foto: "DSC_4471.NEF silinemedi, albümün sahibi değilsiniz." Uyuduğunu söylediği saatte.', app: 'Bulut Foto', key: true },
   spare_key:      { title: 'Not: yedek anahtar Ece\'de', time: '—', note: 'Ece binaya ve daireye istediği zaman girebiliyordu.', app: 'Notlar', key: true },
 };
 
@@ -51,7 +52,24 @@ export const HINTS = [
   'Silinen mesajların bildirimi telefona çoktan gelmişti. Ayarlar > Bildirimler.',
   'Deniz konumunu kimlerle paylaşıyordu? Bul uygulamasına bak.',
   'Ses Kaydedici\'de o geceden bir kayıt var.',
+  'Bulut Foto girişte bir doğrulama kodu istiyor. Kod SMS olarak gelmişti: Mesajlar uygulamasına bak.',
 ];
+
+// Bulut Foto: SMS'teki kodla açılan bulut uygulaması
+export const CLOUD = {
+  code: '448190',
+  album: 'Karaköy 2 Ekim',
+  members: 'Sen, Ece Tunç',
+  files: ['DSC_4466.NEF', 'DSC_4468.NEF', 'DSC_4471.NEF', 'DSC_4473.NEF'],
+  log: [
+    { who: 'Ece Tunç', text: 'DSC_4471.NEF dosyasını silmeye çalıştı. İşlem reddedildi: albümün sahibi değil.', time: '22 Kas 23:58', dev: 'iPhone · Moda, Kadıköy', ev: 'cloud_delete', alert: true },
+    { who: 'Ece Tunç', text: 'DSC_4471.NEF dosyasını silmeye çalıştı. İşlem reddedildi.', time: '22 Kas 23:57', dev: 'iPhone · Moda, Kadıköy', alert: true },
+    { who: 'Sen', text: 'DSC_4471.NEF dosyasını murat@erkmengaleri.art ile paylaştın.', time: '22 Kas 21:29', dev: 'Nova 8' },
+    { who: 'Sen', text: 'Yeni cihazdan giriş yapıldı (doğrulama kodu ile).', time: '22 Kas 21:28', dev: 'Nova 8' },
+    { who: 'Ece Tunç', text: '14 dosya indirdi: DSC_4462 – DSC_4475.', time: '03 Eki 09:12', dev: 'MacBook', ev: 'album_download' },
+    { who: 'Sen', text: '"Karaköy 2 Ekim" albümünü Ece Tunç ile paylaştın.', time: '02 Eki 22:40', dev: 'Nova 8' },
+  ],
+};
 
 // Sohbet: [kimden ('me' | 'them' | isim), metin, saat, ekstra]
 export const CHATS = [
@@ -309,4 +327,11 @@ export const ACCUSE = {
     { id: 'money', label: 'Borç' },
   ],
   answer: { who: 'ece', why: 'photo' },
+  // Sorgu: Ece'nin ifadesi. Her iddiayı çürütecek bir delil sun.
+  claims: [
+    { text: 'O gece evdeydim. Film izledim, erkenden uyudum. Hikâyemi de paylaştım, bakın.', ok: ['location', 'ece_story', 'umbrella_photo', 'cloud_delete'], reply: 'Konum... Telefonum bazen saçma yerler gösteriyor. Belki eski bir kayıttır.' },
+    { text: 'Gitsem bile içeri giremezdim. Deniz kapıyı açmazdı, benimle konuşmak istemiyordu.', ok: ['spare_key', 'deleted_msgs'], reply: 'Anahtarı... geri vermeyi unutmuşum. Bu bir şey kanıtlamaz.' },
+    { text: 'O martı fotoğrafını ben çektim. Deniz kıskanıyordu, her şeyi uydurdu.', ok: ['raw_original', 'album_download', 'cloud_delete'], reply: 'Ben... Albüm ortaktı. Herkes oradan bir şey alıyordu.' },
+    { text: 'Merdivende ne olduysa ben orada değildim. Deniz düşmüş. Kaza.', ok: ['voice'], reply: '...Bırak dedi. Ben sadece telefonu istiyordum. İtmedim. Yemin ederim itmedim.' },
+  ],
 };

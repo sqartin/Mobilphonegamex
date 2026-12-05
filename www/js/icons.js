@@ -45,6 +45,7 @@ export const IC = {
   callOut: p('<path d="M7 17L17 7M9 7h8v8"/>'),
   callMiss: p('<path d="M4 7l8 8 8-8M14 7h6v6"/>'),
   battery: p('<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><rect x="5" y="9" width="3" height="6" fill="currentColor" stroke="none"/>'),
+  cloud: p('<path d="M7 18a4.5 4.5 0 01-.6-9 6 6 0 0111.5 1.5A3.8 3.8 0 0117.5 18z"/>'),
   bell: p('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>'),
   phoneinfo: p('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'),
   lock: p('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>'),

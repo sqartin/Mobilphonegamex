@@ -119,7 +119,7 @@ function incomingCall(name, color, clip, after) {
 
 // ---- senaryo ----
 const EVENTS = [
-  { id: 'radio1', when: () => elapsed > 6, run: () => radio(t('Telefonu açmışsın, güzel. Savcı sabah sekizde dosyayı kaza diye kapatacak. Ne bulursan dosyaya ekle.')) },
+  { id: 'radio1', when: () => elapsed > 10, run: () => radio(t('Telefonu açmışsın, güzel. Savcı sabah sekizde dosyayı kaza diye kapatacak. Ne bulursan dosyaya ekle.')) },
   { id: 'news', when: () => elapsed > 45, run: () => headsUp({ icon: IC.bell, color: '#C0392B', title: t('Haberler'), text: t('Moda\'da 28 yaşındaki fotoğrafçı apartman merdiveninde ölü bulundu. Polis kaza ihtimali üzerinde duruyor.') }) },
   { id: 'ece1', when: () => elapsed > 80 || (elapsed > 40 && state.evidence.length >= 3), run: () => sendSeq('ece', [t('deniz'), t('polis aradı az önce. haluk bey bulmuş seni'), t('keşke dün gece gelseydim 😭')], () => {
     if (settings.guide && hasEv('location')) setTimeout(() => toast(t('"Keşke gelseydim" mi? Konum kaydına göre 23:36\'da binadaydı.'), 'note', 4800), 2500);
@@ -140,6 +140,13 @@ const EVENTS = [
   { id: 'kerem', when: () => elapsed > 260 && fired('ece1'), run: () => sendSeq('kerem', [t('deniz\'in telefonu kimde'), t('polis mi aldı'), t('ona son yazdığım şey o saçmalıklar olmasın istemiştim')]) },
   { id: 'radio_key', when: () => state.evidence.some((id) => EVIDENCE[id]?.key), run: () => radio(t('Bu önemli. Kaza olsaydı bunun açıklaması olmazdı. Devam et.')) },
   { id: 'radio_5', when: () => state.evidence.length >= 5, run: () => radio(t('Savcıya götürecek kadar şeyin var. Hazır olduğunda dosyadan Suçla\'ya geç. Tek şansın olacak.')) },
+  // kilit delil birikince Ece telaşlanıyor; Komiser baskı yapıyor
+  { id: 'ece3', when: () => hasEv('voice') && fired('ece1') && !busy, run: () => sendSeq('ece', [t('o kaydı dinlediysen'), t('yanlış anlıyorsun. her şeyi açıklayabilirim'), t('kimsen lütfen önce benimle konuş. polise verme')], () => {
+    setTimeout(() => timer && radio(t('Ece Tunç az önce binanın önünden geçti, ekip gördü. Bir şeyden haberi var. Acele et.')), 6000);
+  }) },
+  { id: 'ece_find', when: () => fired('ece3') && since('ece3') > 50, run: () => { state.ecelive = true; save(); headsUp({ app: 'find', title: t('Bul'), text: t('Ece Tunç konumunu yeniden paylaşmaya başladı · Moda Cad. 120 m'), onTap: () => openApp('find', null) }); } },
+  { id: 'radio_time', when: () => elapsed > 420 && state.evidence.length < 5, run: () => radio(t('Saat üçü geçti. Sekizde savcı dosyayı kaza diye kapatıyor. Neredeyiz?')) },
+  { id: 'cloud_hint', when: () => elapsed > 300 && !state.cloud && state.seen.sms, run: () => headsUp({ app: 'cloud', title: 'Bulut Foto', text: t('Yeni cihazdan giriş denemesi. Doğrulama kodunu gir.'), onTap: () => openApp('cloud', null) }) },
   { id: 'radio_alibi', when: () => hasEv('kerem_left') && hasEv('kerem_story'), run: () => radio(t('Kerem\'in mazereti sağlam görünüyor. Başka birine bak.')) },
 ];
 
@@ -147,6 +154,8 @@ function tick() {
   if (document.hidden) return;
   if ($('#title-screen.on, #intro.on, #ending.on, #casefile.on')) return;
   elapsed++;
+  state.play = (state.play || 0) + STEP / 1000;
+  if (elapsed % 10 === 0) save();
   if (busy) return;
   for (const e of EVENTS) {
     if (fired(e.id)) continue;

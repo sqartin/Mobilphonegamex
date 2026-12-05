@@ -1,4 +1,4 @@
-import { CHATS, CALLS, MAILS, SMS, NOTES, PHOTOS, KARE, VOICE, FIND, NOTIF_HISTORY } from './data.js';
+import { CHATS, CALLS, MAILS, SMS, NOTES, PHOTOS, KARE, VOICE, FIND, NOTIF_HISTORY, CLOUD } from './data.js';
 import { art } from './art.js';
 import { IC } from './icons.js';
 import { sfx, vibrate, initAudio, loadTrack, playTrack, setRain } from './audio.js';
@@ -272,7 +272,7 @@ function openViewer(pg, ctx, all, start, fromEl) {
   v.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
     const a = b.dataset.a; sfx.tap();
     if (a === 'info') sheet.classList.toggle('on');
-    else if (a === 'del') toast('Delil silinemez.', 'os', 1800);
+    else if (a === 'del') toast(T('Delil silinemez.'), 'os', 1800);
     else toast(T('İnceleme modunda bu işlem kapalı.'), 'os', 1600);
   });
 }
@@ -430,8 +430,8 @@ function find(pg) {
     <text x="20" y="40" fill="#6E95AA" font-size="10" font-family="sans-serif">${T('Kalamış Koyu')}</text>
     <text x="172" y="160" fill="#6B6F66" font-size="8" font-family="sans-serif">Moda Cd.</text></svg>`;
   pg.innerHTML = `${bar(T('Bul'), { back: false, sub: T('Konum paylaşımı') })}
-    <div class="map">${map}${FIND.map((f, i) => `<div class="pin ${f.ev ? 'stale' : ''}" style="left:${f.x * 100}%;top:${f.y * 100}%"><div class="pa" style="background:${f.color};animation-delay:${0.2 + i * 0.25}s">${f.name[0]}</div><div class="pulse"></div></div>`).join('')}</div>
-    <div class="find-list">${FIND.map((f) => `<div class="row" style="align-items:flex-start">${av(f.name[0], f.color, 42)}<div class="mid"><b>${f.name}</b><span>${f.place}</span><span>${f.time}</span><span style="color:${f.ev ? '#FF9B6B' : '#2BAA72'}">${f.status}</span>${f.ev ? `<div style="margin-top:10px">${evBtn(f.ev)}</div>` : ''}</div></div>`).join('')}</div>`;
+    <div class="map">${map}${FIND.map((f, i) => `<div class="pin ${f.ev ? 'stale' : ''}" style="left:${f.x * 100}%;top:${f.y * 100}%"><div class="pa" style="background:${f.color};animation-delay:${0.2 + i * 0.25}s">${f.name[0]}</div><div class="pulse"></div></div>`).join('')}${state.ecelive ? `<div class="pin live-e" style="left:62%;top:58%"><div class="pa" style="background:#C9961B">E</div><div class="pulse"></div></div>` : ''}</div>
+    <div class="find-list">${FIND.map((f) => `<div class="row" style="align-items:flex-start">${av(f.name[0], f.color, 42)}<div class="mid"><b>${f.name}</b><span>${f.place}</span><span>${f.time}</span><span style="color:${f.ev ? '#FF9B6B' : '#2BAA72'}">${f.status}</span>${f.ev && state.ecelive ? `<span class="live-st">${T('Şimdi canlı · binaya 120 m · yaklaşıyor')}</span>` : ''}${f.ev ? `<div style="margin-top:10px">${evBtn(f.ev)}</div>` : ''}</div></div>`).join('')}</div>`;
 }
 
 // ================= SES KAYDEDİCİ =================
@@ -533,6 +533,47 @@ function settings(pg, ctx) {
   });
 }
 
+// ================= BULUT FOTO =================
+function cloud(pg, ctx) {
+  const draw = () => {
+    if (!state.cloud) {
+      let code = '';
+      pg.innerHTML = `${bar('Bulut Foto', { back: false })}<div class="cloud-login">
+        <div class="cl-ic">${IC.cloud}</div>
+        <h2>${T('Yeni cihazdan giriş')}</h2>
+        <p>${T('Güvenliğin için hesabına kayıtlı telefona 6 haneli bir doğrulama kodu gönderdik.')}</p>
+        <div class="otp">${'<i></i>'.repeat(6)}</div><div class="cl-err"></div>
+        <div class="keypad sm">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((k) => k ? `<button data-k="${k}">${k}</button>` : '<span></span>').join('')}</div></div>`;
+      const cells = pg.querySelectorAll('.otp i');
+      const paint = () => cells.forEach((c, i) => { c.textContent = code[i] || ''; c.classList.toggle('on', i === code.length); });
+      paint();
+      pg.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+        sfx.key(); vibrate(8);
+        const k = b.dataset.k;
+        if (k === '⌫') { code = code.slice(0, -1); paint(); return; }
+        if (code.length >= 6) return;
+        code += k; paint();
+        if (code.length < 6) return;
+        setTimeout(() => {
+          if (code === CLOUD.code) { state.cloud = true; save(); sfx.unlock(); vibrate(30); draw(); return; }
+          sfx.error(); vibrate(120);
+          const o = pg.querySelector('.otp'); o.classList.remove('shake'); void o.offsetWidth; o.classList.add('shake');
+          pg.querySelector('.cl-err').textContent = T('Kod hatalı. Kodu SMS ile göndermiştik.');
+          code = ''; setTimeout(paint, 300);
+        }, 200);
+      });
+      return;
+    }
+    pg.innerHTML = `${bar('Bulut Foto', { back: false, sub: CLOUD.album })}<div class="scroll">
+      <div class="cl-album"><div class="cl-thumbs">${CLOUD.files.map((f, i) => `<div>${art(i === 2 ? 'gull' : ['ferry', 'stairs', 'gull', 'lens'][i])}<span>${f}</span></div>`).join('')}</div>
+      <div class="cl-mem">${T('Paylaşılan albüm')} · ${CLOUD.members}</div></div>
+      <div class="section-h">${T('Etkinlik')}</div>
+      ${CLOUD.log.map((l) => `<div class="cl-log ${l.alert ? 'alert' : ''}"><div class="cl-dot"></div><div class="mid"><b>${l.who}</b> ${esc(l.text)}<small>${l.time} · ${l.dev}</small>${l.ev ? `<div style="margin-top:8px">${evBtn(l.ev)}</div>` : ''}</div></div>`).join('')}</div>`;
+    if (!state.seen.cloudtip) { state.seen.cloudtip = true; save(); setTimeout(() => toast(T('23:57 ve 23:58. Ece o saatte "uyuyordu".'), 'note', 4200), 900); }
+  };
+  draw();
+}
+
 // ================= HAVA =================
 function weather(pg) {
   pg.style.background = '#121A23';
@@ -553,7 +594,8 @@ export const APPS = {
   find: { name: T('Bul'), icon: IC.find, bg: '#19977C', render: find },
   voice: { name: T('Ses Kaydedici'), icon: IC.mic, bg: '#D93A45', render: voice },
   settings: { name: T('Ayarlar'), icon: IC.settings, bg: '#5D6672', render: settings },
+  cloud: { name: 'Bulut Foto', icon: IC.cloud, bg: '#2C6CB0', render: cloud, badge: 1 },
   weather: { name: T('Hava'), icon: IC.weather, bg: '#3D8BD1', render: weather },
 };
-export const HOME_ORDER = ['kare', 'mail', 'notes', 'find', 'voice', 'sms', 'settings', 'weather'];
+export const HOME_ORDER = ['kare', 'mail', 'notes', 'find', 'voice', 'sms', 'cloud', 'settings', 'weather'];
 export const DOCK_ORDER = ['phone', 'chat', 'gallery', 'camera'];
