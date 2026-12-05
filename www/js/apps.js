@@ -3,9 +3,10 @@ import { art } from './art.js';
 import { IC } from './icons.js';
 import { sfx, vibrate, playVoiceSegment, initAudio } from './audio.js';
 import { evBtn, toast, state, save } from './main.js';
+import { t as T } from './settings.js';
 
 const bar = (title, { sub = '', right = '', back = true } = {}) =>
-  `<div class="bar">${back ? `<button class="ib" data-back aria-label="Geri">${IC.back}</button>` : '<span style="width:8px"></span>'}<h1>${title}${sub ? `<small>${sub}</small>` : ''}</h1>${right}</div>`;
+  `<div class="bar">${back ? `<button class="ib" data-back aria-label="${T('Geri')}">${IC.back}</button>` : '<span style="width:8px"></span>'}<h1>${title}${sub ? `<small>${sub}</small>` : ''}</h1>${right}</div>`;
 const wireBack = (pg, ctx) => pg.querySelectorAll('[data-back]').forEach((b) => b.onclick = () => ctx.pop());
 const av = (initials, color, size = 46) => `<div class="avatar" style="background:${color};width:${size}px;height:${size}px">${initials}</div>`;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -14,10 +15,10 @@ const captured = []; // kamerayla çekilen kareler (oturumluk)
 
 // ================= SOHBET =================
 function chatList(pg, ctx) {
-  pg.innerHTML = `${bar('Sohbet', { back: false, right: `<button class="ib" aria-label="Ara">${IC.search}</button><button class="ib" aria-label="Menü">${IC.more}</button>` })}
+  pg.innerHTML = `${bar(T('Sohbet'), { back: false, right: `<button class="ib" aria-label="${T('Ara')}">${IC.search}</button><button class="ib" aria-label="${T('Menü')}">${IC.more}</button>` })}
     <div class="scroll">${CHATS.map((c) => {
       const lastMsg = c.days.at(-1).msgs.at(-1);
-      const who = lastMsg[0] === 'me' ? 'Sen: ' : (c.group ? lastMsg[0] + ': ' : '');
+      const who = lastMsg[0] === 'me' ? T('Sen: ') : (c.group ? lastMsg[0] + ': ' : '');
       const unread = c.unread && !state.seen['chat_' + c.id];
       return `<div class="row" data-c="${c.id}" role="button" tabindex="0">${av(c.initials, c.color)}<div class="mid"><b>${c.name}</b><span>${who}${esc(lastMsg[1])}</span></div><div class="end ${unread ? 'hot' : ''}">${c.last}${unread ? `<span class="un">${c.unread}</span>` : ''}</div></div>`;
     }).join('')}</div>`;
@@ -43,14 +44,14 @@ function chatView(pg, ctx, c) {
       html += x.ev ? `<div class="bub-row ${me ? 'me' : ''}">${bubble}${evBtn(x.ev, { mini: true })}</div>` : bubble;
     });
   });
-  pg.innerHTML = `<div class="bar" style="background:#16202A">${`<button class="ib" data-back aria-label="Geri">${IC.back}</button>`}${av(c.initials, c.color, 38)}<h1 style="font-size:17px">${c.name}<small>${c.status}</small></h1><button class="ib" aria-label="Ara">${IC.phone}</button></div>
+  pg.innerHTML = `<div class="bar" style="background:#16202A">${`<button class="ib" data-back aria-label="${T('Geri')}">${IC.back}</button>`}${av(c.initials, c.color, 38)}<h1 style="font-size:17px">${c.name}<small>${c.status}</small></h1><button class="ib" aria-label="${T('Ara')}">${IC.phone}</button></div>
     <div class="scroll"><div class="msgs">${html}</div></div>
-    <div class="composer"><div class="inp">Mesaj</div><button class="snd" aria-label="Gönder">${IC.send}</button></div>`;
+    <div class="composer"><div class="inp">${T('Mesaj')}</div><button class="snd" aria-label="${T('Gönder')}">${IC.send}</button></div>`;
   wireBack(pg, ctx);
   const sc = pg.querySelector('.scroll');
   requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
-  pg.querySelector('.composer').onclick = () => toast('Bu telefondan mesaj gönderemezsin, delil bozulur.', 'note', 3000);
-  pg.querySelectorAll('.bub.del').forEach((b) => b.onclick = () => toast('Mesaj silinmiş. Ama bildirimi telefona gelmişti.', 'note', 3200));
+  pg.querySelector('.composer').onclick = () => toast(T('Bu telefondan mesaj gönderemezsin, delil bozulur.'), 'note', 3000);
+  pg.querySelectorAll('.bub.del').forEach((b) => b.onclick = () => toast(T('Mesaj silinmiş. Ama bildirimi telefona gelmişti.'), 'note', 3200));
 }
 
 // ================= KARE =================
@@ -59,23 +60,23 @@ function kareHome(pg, ctx) {
   const draw = () => {
     const body = tab === 'feed' ? `
       <div class="stories">
-        <div class="st"><div class="ring seen"><div style="background:#2E6F73">D</div></div><span>Hikâyen</span></div>
+        <div class="st"><div class="ring seen"><div style="background:#2E6F73">D</div></div><span>${T('Hikâyen')}</span></div>
         ${KARE.stories.map((s, i) => `<button class="st" data-s="${i}"><div class="ring ${state.seen['st' + i] ? 'seen' : ''}"><div style="background:${s.color}">${s.user[0].toUpperCase()}</div></div><span>${s.user}</span></button>`).join('')}
       </div>
       ${KARE.feed.map((p, i) => `<article class="post">
         <div class="ph"><div class="av" style="background:${p.color}">${p.user[0].toUpperCase()}</div><div><b>${p.user}</b><small>${p.loc}</small></div></div>
         <div class="img" data-p="${i}">${art(p.art)}<div class="heart-pop">${IC.heartF}</div></div>
-        <div class="acts"><button data-like="${i}" aria-label="Beğen">${IC.heart}</button>${IC.comment}${IC.share}<span class="sp"></span>${p.ev ? evBtn(p.ev) : ''}${IC.bookmark}</div>
-        <div class="txt"><b>${p.likes} beğenme</b></div>
+        <div class="acts"><button data-like="${i}" aria-label="${T('Beğen')}">${IC.heart}</button>${IC.comment}${IC.share}<span class="sp"></span>${p.ev ? evBtn(p.ev) : ''}${IC.bookmark}</div>
+        <div class="txt"><b>${p.likes} ${T('beğenme')}</b></div>
         ${p.caption ? `<div class="txt"><b>${p.user}</b> ${esc(p.caption)}</div>` : ''}
         ${p.comments.map(([u, t]) => `<div class="cm"><b>${u}</b> ${esc(t)}</div>`).join('')}
         <div class="when">${p.time}</div></article>`).join('')}`
-      : `<div class="prof"><div class="top"><div class="av">D</div><div class="stats"><div><b>${KARE.me.posts}</b>gönderi</div><div><b>${KARE.me.followers}</b>takipçi</div><div><b>${KARE.me.following}</b>takip</div></div></div>
+      : `<div class="prof"><div class="top"><div class="av">D</div><div class="stats"><div><b>${KARE.me.posts}</b>${T('gönderi')}</div><div><b>${KARE.me.followers}</b>${T('takipçi')}</div><div><b>${KARE.me.following}</b>${T('takip')}</div></div></div>
         <div class="bio"><b>${KARE.me.name}</b>\n${KARE.me.bio}</div></div>
         <div class="pgrid">${KARE.myGrid.map((a) => `<div>${art(a)}</div>`).join('')}</div>`;
-    pg.innerHTML = `<div class="bar"><span class="kare-logo">${tab === 'feed' ? 'Kare' : KARE.me.user}</span><button class="ib" aria-label="Bildirimler">${IC.heart}</button><button class="ib" aria-label="Mesajlar">${IC.share}</button></div>
+    pg.innerHTML = `<div class="bar"><span class="kare-logo">${tab === 'feed' ? 'Kare' : KARE.me.user}</span><button class="ib" aria-label="${T('Bildirimler')}">${IC.heart}</button><button class="ib" aria-label="${T('Mesajlar')}">${IC.share}</button></div>
       <div class="scroll">${body}</div>
-      <div class="tabs-b"><button data-tab="feed" class="${tab === 'feed' ? 'on' : ''}" aria-label="Akış">${IC.home}</button><button aria-label="Ara">${IC.search}</button><button data-tab="me" class="${tab === 'me' ? 'on' : ''}" aria-label="Profil">${IC.user}</button></div>`;
+      <div class="tabs-b"><button data-tab="feed" class="${tab === 'feed' ? 'on' : ''}" aria-label="${T('Akış')}">${IC.home}</button><button aria-label="${T('Ara')}">${IC.search}</button><button data-tab="me" class="${tab === 'me' ? 'on' : ''}" aria-label="${T('Profil')}">${IC.user}</button></div>`;
     pg.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; sfx.tap(); draw(); });
     pg.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => openStory(pg, ctx, +b.dataset.s));
     pg.querySelectorAll('[data-like]').forEach((b) => b.onclick = () => like(b));
@@ -146,9 +147,9 @@ function openStory(pg, ctx, i) {
 // ================= GALERİ =================
 function gallery(pg, ctx) {
   const all = [...captured.map((c, i) => ({ id: 'cap' + i, cap: c })), ...PHOTOS];
-  pg.innerHTML = `${bar('Galeri', { back: false, right: `<button class="ib" aria-label="Ara">${IC.search}</button>` })}
-    <div class="scroll"><div class="section-h">Son eklenenler · ${all.length} öğe</div>
-    <div class="gal-grid">${all.map((p, i) => `<button data-i="${i}" style="animation-delay:${i * 0.03}s" aria-label="Fotoğraf">${p.cap ? `<img src="${p.cap}" style="width:100%;height:100%;object-fit:cover" alt="">` : art(p.art)}${p.id === 'p_gull' ? '<span class="vid">RAW</span>' : ''}</button>`).join('')}</div></div>`;
+  pg.innerHTML = `${bar(T('Galeri'), { back: false, right: `<button class="ib" aria-label="${T('Ara')}">${IC.search}</button>` })}
+    <div class="scroll"><div class="section-h">${T('Son eklenenler')} · ${all.length} ${T('öğe')}</div>
+    <div class="gal-grid">${all.map((p, i) => `<button data-i="${i}" style="animation-delay:${i * 0.03}s" aria-label="${T('Fotoğraf')}">${p.cap ? `<img src="${p.cap}" style="width:100%;height:100%;object-fit:cover" alt="">` : art(p.art)}${p.id === 'p_gull' ? '<span class="vid">RAW</span>' : ''}</button>`).join('')}</div></div>`;
   pg.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => openViewer(pg, ctx, all, +b.dataset.i, b));
 }
 
@@ -157,25 +158,25 @@ function openViewer(pg, ctx, all, start, fromEl) {
   const v = document.createElement('div');
   v.className = 'viewer';
   v.innerHTML = `<div class="vhead"></div><div class="vimg"><div class="vframe"></div></div>
-    <div class="vbar"><button data-a="info">${IC.info}Bilgi</button><button data-a="share">${IC.share}Paylaş</button><button data-a="edit">${IC.edit}Düzenle</button><button data-a="del">${IC.trash}Sil</button></div>
+    <div class="vbar"><button data-a="info">${IC.info}${T('Bilgi')}</button><button data-a="share">${IC.share}${T('Paylaş')}</button><button data-a="edit">${IC.edit}${T('Düzenle')}</button><button data-a="del">${IC.trash}${T('Sil')}</button></div>
     <div class="info-sheet"></div>`;
   pg.appendChild(v);
   const img = v.querySelector('.vimg'), frame = v.querySelector('.vframe'), sheet = v.querySelector('.info-sheet');
   let z = 1;
   const render = () => {
     const p = all[idx];
-    v.querySelector('.vhead').innerHTML = bar(p.cap ? 'Az önce' : p.date, { sub: `${p.cap ? '' : p.time + ' · '}${idx + 1} / ${all.length}` });
+    v.querySelector('.vhead').innerHTML = bar(p.cap ? T('Az önce') : p.date, { sub: `${p.cap ? '' : p.time + ' · '}${idx + 1} / ${all.length}` });
     v.querySelector('[data-back]').onclick = close;
     frame.innerHTML = p.cap ? `<img src="${p.cap}" alt="">` : art(p.art).replace('slice', 'meet');
     z = 1; frame.style.transform = '';
-    sheet.innerHTML = p.cap ? '<div class="grab"></div><dl><dt>' + IC.calendar + '</dt><dd>Az önce</dd></dl>' : `<div class="grab"></div>
+    sheet.innerHTML = p.cap ? '<div class="grab"></div><dl><dt>' + IC.calendar + '</dt><dd>' + T('Az önce') + '</dd></dl>' : `<div class="grab"></div>
       <dl><dt>${IC.calendar}</dt><dd>${p.date}, ${p.time}</dd>
       <dt>${IC.file}</dt><dd>${p.file}<small>${p.size}</small></dd>
       <dt>${IC.aperture}</dt><dd>${p.cam}</dd>
       <dt>${IC.pin}</dt><dd>${p.loc}</dd></dl>
       ${p.ev ? `<div style="margin-top:18px">${evBtn(p.ev)}</div>` : ''}`;
-    if (p.id === 'p_blur' && !state.seen.blurtip) { state.seen.blurtip = true; save(); setTimeout(() => toast('23:38, ölümden birkaç dakika önce. Çift dokunarak yakınlaştırabilirsin.', 'note', 4200), 700); }
-    if (p.id === 'p_gull' && !state.seen.gulltip) { state.seen.gulltip = true; save(); setTimeout(() => toast('Bu fotoğrafı başka bir yerde de gördün. Bilgi\'ye bak.', 'note', 3600), 700); }
+    if (p.id === 'p_blur' && !state.seen.blurtip) { state.seen.blurtip = true; save(); setTimeout(() => toast(T('23:38, ölümden birkaç dakika önce. Çift dokunarak yakınlaştırabilirsin.'), 'note', 4200), 700); }
+    if (p.id === 'p_gull' && !state.seen.gulltip) { state.seen.gulltip = true; save(); setTimeout(() => toast(T('Bu fotoğrafı başka bir yerde de gördün. Bilgi\'ye bak.'), 'note', 3600), 700); }
   };
   const close = () => { ctx.setBack(null); v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).onfinish = () => v.remove(); };
   render();
@@ -247,15 +248,15 @@ function openViewer(pg, ctx, all, start, fromEl) {
     const a = b.dataset.a; sfx.tap();
     if (a === 'info') sheet.classList.toggle('on');
     else if (a === 'del') toast('Delil silinemez.', 'os', 1800);
-    else toast('İnceleme modunda bu işlem kapalı.', 'os', 1600);
+    else toast(T('İnceleme modunda bu işlem kapalı.'), 'os', 1600);
   });
 }
 
 // ================= KAMERA =================
 function camera(pg, ctx) {
   pg.innerHTML = `<div class="cam-view"><canvas></canvas><div class="grid3"></div><div class="focus"></div><div class="flash"></div><div class="cam-note"></div></div>
-    <div class="cam-modes"><span>Gece</span><span class="on">Fotoğraf</span><span>Video</span><span>Portre</span></div>
-    <div class="cam-ctrl"><button class="thumb" aria-label="Galeri">${captured[0] ? `<img src="${captured[0]}" alt="">` : art('blurUmbrella')}</button><button class="shut" aria-label="Çek"><i></i></button><button class="flip" aria-label="Kamerayı çevir">${IC.flip}</button></div>`;
+    <div class="cam-modes"><span>${T('Gece')}</span><span class="on">${T('Fotoğraf')}</span><span>${T('Video')}</span><span>${T('Portre')}</span></div>
+    <div class="cam-ctrl"><button class="thumb" aria-label="${T('Galeri')}">${captured[0] ? `<img src="${captured[0]}" alt="">` : art('blurUmbrella')}</button><button class="shut" aria-label="${T('Çek')}"><i></i></button><button class="flip" aria-label="${T('Kamerayı çevir')}">${IC.flip}</button></div>`;
   const view = pg.querySelector('.cam-view');
   const cv = pg.querySelector('canvas');
   const note = pg.querySelector('.cam-note');
@@ -279,7 +280,7 @@ function camera(pg, ctx) {
       raf = requestAnimationFrame(loop);
     };
     loop();
-    note.textContent = 'Merdiven sahanlığı · düşük ışık';
+    note.textContent = T('Merdiven sahanlığı · düşük ışık');
   };
 
   const start = async () => {
@@ -329,12 +330,12 @@ function phone(pg, ctx) {
         return `<div class="row ${c.type === 'missed' ? 'miss' : ''}" data-call="${c.name}">${av(c.name[0], '#2A3644')}<div class="mid"><b>${c.name}</b><span style="display:flex;gap:4px;align-items:center"><span style="color:${col};display:inline-flex" class="call-ic">${ic}</span>${c.day} ${c.time}${c.dur ? ' · ' + c.dur : ''}</span></div><span style="color:#2BAA72">${IC.phone.replace('<svg', '<svg width="22" height="22"')}</span></div>`;
       }).join('')}</div>`;
     } else if (tab === 'pad') {
-      body = `<div class="dial-num">${num || '&nbsp;'}</div><div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div><button class="call-btn" data-dial aria-label="Ara">${IC.phone}</button>`;
+      body = `<div class="dial-num">${num || '&nbsp;'}</div><div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div><button class="call-btn" data-dial aria-label="${T('Ara')}">${IC.phone}</button>`;
     } else {
-      const people = [['Annem', '#C25B5B'], ['Ece 💛', '#D9A21B'], ['Haluk Bey (alt kat)', '#7E8A74'], ['Kerem', '#5B7CC9'], ['Murat Erkmen', '#9B5D8C']];
+      const people = [[T('Annem'), '#C25B5B'], ['Ece 💛', '#D9A21B'], [T('Haluk Bey (alt kat)'), '#7E8A74'], ['Kerem', '#5B7CC9'], ['Murat Erkmen', '#9B5D8C']];
       body = `<div class="scroll">${people.map(([n, c]) => `<div class="row" data-call="${n}">${av(n[0], c)}<div class="mid"><b>${n}</b></div></div>`).join('')}</div>`;
     }
-    pg.innerHTML = `${bar('Telefon', { back: false })}<div class="seg"><button data-t="log" class="${tab === 'log' ? 'on' : ''}">Son aramalar</button><button data-t="pad" class="${tab === 'pad' ? 'on' : ''}">Tuş takımı</button><button data-t="ppl" class="${tab === 'ppl' ? 'on' : ''}">Kişiler</button></div>${body}`;
+    pg.innerHTML = `${bar(T('Telefon'), { back: false })}<div class="seg"><button data-t="log" class="${tab === 'log' ? 'on' : ''}">${T('Son aramalar')}</button><button data-t="pad" class="${tab === 'pad' ? 'on' : ''}">${T('Tuş takımı')}</button><button data-t="ppl" class="${tab === 'ppl' ? 'on' : ''}">${T('Kişiler')}</button></div>${body}`;
     pg.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { tab = b.dataset.t; sfx.tap(); draw(); });
     pg.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { if (num.length < 14) num += b.dataset.k; sfx.key(); pg.querySelector('.dial-num').textContent = num; });
     pg.querySelectorAll('[data-call]').forEach((r) => r.onclick = () => call(r.dataset.call));
@@ -343,25 +344,25 @@ function phone(pg, ctx) {
   const call = (name) => {
     const c = document.createElement('div');
     c.className = 'calling';
-    c.innerHTML = `${av(name[0], '#2A3644')}<h2>${esc(name)}</h2><p>Aranıyor…</p><button class="end" aria-label="Kapat">${IC.phone}</button>`;
+    c.innerHTML = `${av(name[0], '#2A3644')}<h2>${esc(name)}</h2><p>${T('Aranıyor…')}</p><button class="end" aria-label="${T('Kapat')}">${IC.phone}</button>`;
     pg.appendChild(c); sfx.ring();
-    const t = setTimeout(() => { c.querySelector('p').textContent = name.startsWith('155') ? 'Bağlanılıyor…' : 'Ulaşılamıyor'; sfx.unreachable(); }, 2400);
+    const t = setTimeout(() => { c.querySelector('p').textContent = name.startsWith('155') ? T('Bağlanılıyor…') : T('Ulaşılamıyor'); sfx.unreachable(); }, 2400);
     const close = () => { clearTimeout(t); c.remove(); ctx.setBack(null); };
     c.querySelector('.end').onclick = close;
     ctx.setBack(() => { close(); return true; });
-    setTimeout(() => toast('Bu telefondan aramak şüphelileri uyarır.', 'note', 3200), 3200);
+    setTimeout(() => toast(T('Bu telefondan aramak şüphelileri uyarır.'), 'note', 3200), 3200);
   };
   draw();
 }
 
 // ================= MESAJLAR (SMS) =================
 function sms(pg) {
-  pg.innerHTML = `${bar('Mesajlar', { back: false })}<div class="scroll">${SMS.map((s) => `<div class="row">${av(s.from[0], '#34495E')}<div class="mid"><b>${s.from}</b><span style="white-space:normal">${esc(s.text)}</span></div><div class="end">${s.time}</div></div>`).join('')}</div>`;
+  pg.innerHTML = `${bar(T('Mesajlar'), { back: false })}<div class="scroll">${SMS.map((s) => `<div class="row">${av(s.from[0], '#34495E')}<div class="mid"><b>${s.from}</b><span style="white-space:normal">${esc(s.text)}</span></div><div class="end">${s.time}</div></div>`).join('')}</div>`;
 }
 
 // ================= E-POSTA =================
 function mail(pg, ctx) {
-  pg.innerHTML = `${bar('Gelen kutusu', { back: false, right: `<button class="ib" aria-label="Ara">${IC.search}</button>` })}<div class="scroll">${MAILS.map((m) => `<div class="row ${m.unread && !state.seen['mail' + m.id] ? 'unread' : ''}" data-m="${m.id}">${av(m.from[0], '#3E5466', 40)}<div class="mid"><b>${m.from}</b><span class="s">${esc(m.subject)}</span><span>${esc(m.body[0])}</span></div><div class="end">${m.date}</div></div>`).join('')}</div>`;
+  pg.innerHTML = `${bar(T('Gelen kutusu'), { back: false, right: `<button class="ib" aria-label="${T('Ara')}">${IC.search}</button>` })}<div class="scroll">${MAILS.map((m) => `<div class="row ${m.unread && !state.seen['mail' + m.id] ? 'unread' : ''}" data-m="${m.id}">${av(m.from[0], '#3E5466', 40)}<div class="mid"><b>${m.from}</b><span class="s">${esc(m.subject)}</span><span>${esc(m.body[0])}</span></div><div class="end">${m.date}</div></div>`).join('')}</div>`;
   pg.querySelectorAll('[data-m]').forEach((r) => r.onclick = () => {
     const m = MAILS.find((x) => x.id === r.dataset.m);
     state.seen['mail' + m.id] = true; save(); r.classList.remove('unread');
@@ -379,7 +380,7 @@ function mail(pg, ctx) {
 
 // ================= NOTLAR =================
 function notes(pg, ctx) {
-  pg.innerHTML = `${bar('Notlar', { back: false })}<div class="scroll">${NOTES.map((n) => `<button class="note-card" data-n="${n.id}" style="display:block;width:calc(100% - 28px);text-align:left"><b>${n.title}</b><span>${n.date} · ${esc(n.body.split('\n')[0])}</span></button>`).join('')}</div>`;
+  pg.innerHTML = `${bar(T('Notlar'), { back: false })}<div class="scroll">${NOTES.map((n) => `<button class="note-card" data-n="${n.id}" style="display:block;width:calc(100% - 28px);text-align:left"><b>${n.title}</b><span>${n.date} · ${esc(n.body.split('\n')[0])}</span></button>`).join('')}</div>`;
   pg.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => {
     const n = NOTES.find((x) => x.id === b.dataset.n);
     ctx.push((p) => {
@@ -401,21 +402,21 @@ function find(pg) {
     <path d="M165 0 L165 300 M0 170 L300 210 M220 0 L200 300 M100 160 L130 300" stroke="#fff" stroke-width="6"/>
     <g fill="#D3D8CC">${Array.from({ length: 30 }, (_, i) => `<rect x="${110 + (i % 6) * 32}" y="${20 + Math.floor(i / 6) * 50}" width="22" height="30" rx="3"/>`).join('')}</g>
     <path d="M60 80 Q90 60 120 0" stroke="#86B7CE" stroke-width="2" fill="none"/>
-    <text x="20" y="40" fill="#6E95AA" font-size="10" font-family="sans-serif">Kalamış Koyu</text>
+    <text x="20" y="40" fill="#6E95AA" font-size="10" font-family="sans-serif">${T('Kalamış Koyu')}</text>
     <text x="172" y="160" fill="#6B6F66" font-size="8" font-family="sans-serif">Moda Cd.</text></svg>`;
-  pg.innerHTML = `${bar('Bul', { back: false, sub: 'Konum paylaşımı' })}
+  pg.innerHTML = `${bar(T('Bul'), { back: false, sub: T('Konum paylaşımı') })}
     <div class="map">${map}${FIND.map((f, i) => `<div class="pin ${f.ev ? 'stale' : ''}" style="left:${f.x * 100}%;top:${f.y * 100}%"><div class="pa" style="background:${f.color};animation-delay:${0.2 + i * 0.25}s">${f.name[0]}</div><div class="pulse"></div></div>`).join('')}</div>
     <div class="find-list">${FIND.map((f) => `<div class="row" style="align-items:flex-start">${av(f.name[0], f.color, 42)}<div class="mid"><b>${f.name}</b><span>${f.place}</span><span>${f.time}</span><span style="color:${f.ev ? '#FF9B6B' : '#2BAA72'}">${f.status}</span>${f.ev ? `<div style="margin-top:10px">${evBtn(f.ev)}</div>` : ''}</div></div>`).join('')}</div>`;
 }
 
 // ================= SES KAYDEDİCİ =================
 function voice(pg, ctx) {
-  const recs = [{ ...VOICE }, { name: 'Ders notu — ışık ölçümü', date: '14 Kas 2026 · 10:12', dur: 245 }, { name: 'Kayıt 003', date: '30 Eki 2026 · 18:40', dur: 18 }];
+  const recs = [{ ...VOICE }, { name: T('Ders notu — ışık ölçümü'), date: T('14 Kas 2026 · 10:12'), dur: 245 }, { name: T('Kayıt 003'), date: T('30 Eki 2026 · 18:40'), dur: 18 }];
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  pg.innerHTML = `${bar('Ses Kaydedici', { back: false })}<div class="scroll">${recs.map((r, i) => `<div class="rec-row" data-r="${i}" role="button" tabindex="0"><span class="play">${IC.play}</span><div class="mid"><b style="display:block;font-weight:500">${r.name}</b><small style="color:#8C9AA8">${r.date} · ${mmss(r.dur)}</small></div></div>`).join('')}</div>`;
+  pg.innerHTML = `${bar(T('Ses Kaydedici'), { back: false })}<div class="scroll">${recs.map((r, i) => `<div class="rec-row" data-r="${i}" role="button" tabindex="0"><span class="play">${IC.play}</span><div class="mid"><b style="display:block;font-weight:500">${r.name}</b><small style="color:#8C9AA8">${r.date} · ${mmss(r.dur)}</small></div></div>`).join('')}</div>`;
   pg.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
     const r = recs[+b.dataset.r];
-    if (!r.lines) { toast('Kayıtta sadece hışırtı var.', 'os', 1800); return; }
+    if (!r.lines) { toast(T('Kayıtta sadece hışırtı var.'), 'os', 1800); return; }
     ctx.push((p) => player(p, ctx, r));
   });
 
@@ -431,7 +432,7 @@ function voice(pg, ctx) {
     p.innerHTML = `${bar(r.name, { sub: r.date })}<div class="player">
       <div class="wave">${bars.map((h) => `<i style="height:${h}%"></i>`).join('')}</div>
       <div class="ptime"><span class="cur">0:00</span><span>${mmss(r.dur)}</span></div>
-      <div class="pctrl"><button class="sm" data-j="-10">−10</button><button class="big" aria-label="Oynat">${IC.play}</button><button class="sm" data-j="10">+10</button></div>
+      <div class="pctrl"><button class="sm" data-j="-10">−10</button><button class="big" aria-label="${T('Oynat')}">${IC.play}</button><button class="sm" data-j="10">+10</button></div>
       <div class="transcript">${r.lines.map(([s, t, k]) => `<p class="${k}" data-s="${s}"><span class="tl">${mmss(s)}</span>${esc(t)}</p>`).join('')}
       <div style="margin-top:12px">${evBtn(r.ev)}</div></div></div>`;
     wireBack(p, ctx2);
@@ -449,7 +450,7 @@ function voice(pg, ctx) {
         if (playing) {
           const [s, , k] = r.lines[cur];
           const nextS = r.lines[cur + 1]?.[0] ?? r.dur;
-          if (r.lines[cur][1].includes('düşme')) { sfx.thud(); vibrate(80); } else playVoiceSegment(k, Math.min(3, (nextS - s) * 0.35));
+          if (k === 'sfx' && /düşme|fall/.test(r.lines[cur][1])) { sfx.thud(); vibrate(80); } else playVoiceSegment(k, Math.min(3, (nextS - s) * 0.35));
           lines[cur].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
       }
@@ -462,7 +463,7 @@ function voice(pg, ctx) {
     lines.forEach((l) => l.onclick = () => { pos = +l.dataset.s; lastLine = -1; render(); });
     p.querySelector('.wave').onclick = (e) => { const rr = e.currentTarget.getBoundingClientRect(); pos = ((e.clientX - rr.left) / rr.width) * r.dur; lastLine = -1; render(); };
     render();
-    if (!state.seen.voicetip) { state.seen.voicetip = true; save(); setTimeout(() => toast('Kayıt hızlandırılmış oynatılıyor. Bir satıra dokunarak o ana atlayabilirsin.', 'note', 4200), 600); }
+    if (!state.seen.voicetip) { state.seen.voicetip = true; save(); setTimeout(() => toast(T('Kayıt hızlandırılmış oynatılıyor. Bir satıra dokunarak o ana atlayabilirsin.'), 'note', 4200), 600); }
     return () => clearInterval(tm);
   }
 }
@@ -470,52 +471,52 @@ function voice(pg, ctx) {
 // ================= AYARLAR =================
 function settings(pg, ctx) {
   const item = (ic, color, t, s, key) => `<div class="row" ${key ? `data-s="${key}"` : ''} role="button" tabindex="0"><span class="si" style="background:${color}">${ic}</span><div class="mid"><b>${t}</b><span>${s}</span></div></div>`;
-  pg.innerHTML = `${bar('Ayarlar', { back: false })}<div class="scroll">
-    <div class="set-card">${item(IC.wifi, '#3B82F6', 'Ağ ve internet', 'Moda41_5G', 'wifi')}${item(IC.battery, '#E5484D', 'Pil', '%14 — Pil tasarrufu açık', 'batt')}</div>
-    <div class="set-card">${item(IC.bell, '#F59E0B', 'Bildirimler', 'Bildirim geçmişi, uygulama bildirimleri', 'notif')}${item(IC.pin, '#10B981', 'Konum', 'Konum paylaşımı: 2 kişi', 'loc')}${item(IC.lock, '#6366F1', 'Güvenlik', 'Ekran kilidi: PIN', 'sec')}</div>
-    <div class="set-card">${item(IC.phoneinfo, '#64748B', 'Telefon hakkında', 'Nova 8 · NovaOS 15', 'about')}</div></div>`;
+  pg.innerHTML = `${bar(T('Ayarlar'), { back: false })}<div class="scroll">
+    <div class="set-card">${item(IC.wifi, '#3B82F6', T('Ağ ve internet'), 'Moda41_5G', 'wifi')}${item(IC.battery, '#E5484D', T('Pil'), T('%14 — Pil tasarrufu açık'), 'batt')}</div>
+    <div class="set-card">${item(IC.bell, '#F59E0B', T('Bildirimler'), T('Bildirim geçmişi, uygulama bildirimleri'), 'notif')}${item(IC.pin, '#10B981', T('Konum'), T('Konum paylaşımı: 2 kişi'), 'loc')}${item(IC.lock, '#6366F1', T('Güvenlik'), T('Ekran kilidi: PIN'), 'sec')}</div>
+    <div class="set-card">${item(IC.phoneinfo, '#64748B', T('Telefon hakkında'), 'Nova 8 · NovaOS 15', 'about')}</div></div>`;
   pg.querySelectorAll('[data-s]').forEach((r) => r.onclick = () => {
     const k = r.dataset.s; sfx.tap();
     if (k === 'notif') ctx.push((p) => {
-      p.innerHTML = `${bar('Bildirimler')}<div class="scroll"><div class="set-card">
-        <div class="row" data-h role="button" tabindex="0"><div class="mid"><b>Bildirim geçmişi</b><span>Son 24 saatte gelen bildirimler</span></div></div>
-        <div class="row"><div class="mid"><b>Uygulama bildirimleri</b><span>12 uygulama</span></div></div></div></div>`;
+      p.innerHTML = `${bar(T('Bildirimler'))}<div class="scroll"><div class="set-card">
+        <div class="row" data-h role="button" tabindex="0"><div class="mid"><b>${T('Bildirim geçmişi')}</b><span>${T('Son 24 saatte gelen bildirimler')}</span></div></div>
+        <div class="row"><div class="mid"><b>${T('Uygulama bildirimleri')}</b><span>${T('12 uygulama')}</span></div></div></div></div>`;
       wireBack(p, ctx);
       p.querySelector('[data-h]').onclick = () => ctx.push((p2) => {
-        p2.innerHTML = `${bar('Bildirim geçmişi', { sub: 'Son 24 saat' })}<div class="scroll"><div class="set-card">${NOTIF_HISTORY.map((n) => `<div class="nh ${n.key ? 'key' : ''}"><b>${n.app} · ${n.who}</b><small>${n.time}</small><span>${esc(n.text)}</span>${n.key ? `<div class="evrow">${evBtn('deleted_msgs')}</div>` : ''}</div>`).join('')}</div></div>`;
+        p2.innerHTML = `${bar(T('Bildirim geçmişi'), { sub: T('Son 24 saat') })}<div class="scroll"><div class="set-card">${NOTIF_HISTORY.map((n) => `<div class="nh ${n.key ? 'key' : ''}"><b>${n.app} · ${n.who}</b><small>${n.time}</small><span>${esc(n.text)}</span>${n.key ? `<div class="evrow">${evBtn('deleted_msgs')}</div>` : ''}</div>`).join('')}</div></div>`;
         wireBack(p2, ctx);
-        if (!state.seen.nhtip) { state.seen.nhtip = true; save(); setTimeout(() => toast('23:24 ve 23:26: Sohbet\'te silinen iki mesaj bunlar.', 'note', 3800), 900); }
+        if (!state.seen.nhtip) { state.seen.nhtip = true; save(); setTimeout(() => toast(T('23:24 ve 23:26: Sohbet\'te silinen iki mesaj bunlar.'), 'note', 3800), 900); }
       });
     });
     else if (k === 'loc') ctx.goApp('find');
-    else if (k === 'batt') toast('Pil %14. Şarja takılı.', 'os');
+    else if (k === 'batt') toast(T('Pil %14. Şarja takılı.'), 'os');
     else if (k === 'about') toast('Nova 8 · Deniz Aras', 'os', 2000);
-    else if (k === 'sec') toast('İnceleme modunda güvenlik ayarları değiştirilemez.', 'os', 2200);
-    else toast('Moda41_5G ağına bağlı', 'os');
+    else if (k === 'sec') toast(T('İnceleme modunda güvenlik ayarları değiştirilemez.'), 'os', 2200);
+    else toast(T('Moda41_5G ağına bağlı'), 'os');
   });
 }
 
 // ================= HAVA =================
 function weather(pg) {
   pg.style.background = '#121A23';
-  pg.innerHTML = `${bar('Kadıköy', { back: false })}<div class="weather"><div class="big">9°</div><div>Yağmurlu · Hissedilen 6°</div><div style="opacity:.7;margin-top:4px">Gece boyunca sağanak, sabaha doğru azalıyor</div>
-    <div class="hrs">${[['Şimdi', '9°'], ['03', '8°'], ['04', '8°'], ['05', '7°'], ['06', '7°']].map(([h, t]) => `<div><span>${h}</span>${IC.weather.replace('<svg', '<svg width="22" height="22" style="margin:auto"')}<b>${t}</b></div>`).join('')}</div>
-    <p style="margin-top:40px;color:#8C9AA8;font-size:13px">Dün 23:00 — 23:59: kuvvetli yağış. 22:30'dan itibaren şemsiyesiz dışarı çıkmak mümkün değildi.</p></div>`;
+  pg.innerHTML = `${bar(T('Kadıköy'), { back: false })}<div class="weather"><div class="big">9°</div><div>${T('Yağmurlu · Hissedilen 6°')}</div><div style="opacity:.7;margin-top:4px">${T('Gece boyunca sağanak, sabaha doğru azalıyor')}</div>
+    <div class="hrs">${[[T('Şimdi'), '9°'], ['03', '8°'], ['04', '8°'], ['05', '7°'], ['06', '7°']].map(([h, t]) => `<div><span>${h}</span>${IC.weather.replace('<svg', '<svg width="22" height="22" style="margin:auto"')}<b>${t}</b></div>`).join('')}</div>
+    <p style="margin-top:40px;color:#8C9AA8;font-size:13px">${T("Dün 23:00 — 23:59: kuvvetli yağış. 22:30'dan itibaren şemsiyesiz dışarı çıkmak mümkün değildi.")}</p></div>`;
 }
 
 export const APPS = {
-  chat: { name: 'Sohbet', icon: IC.chat, bg: '#1FA463', render: chatList, badge: 9 },
+  chat: { name: T('Sohbet'), icon: IC.chat, bg: '#1FA463', render: chatList, badge: 9 },
   kare: { name: 'Kare', icon: IC.kare, bg: '#D6456B', render: kareHome, badge: 2 },
-  camera: { name: 'Kamera', icon: IC.camera, bg: '#3A4048', render: camera },
-  gallery: { name: 'Galeri', icon: IC.gallery, bg: '#ECE7DF', fg: '#B8322A', render: gallery },
-  phone: { name: 'Telefon', icon: IC.phone, bg: '#2F6FE0', render: phone, badge: 3 },
-  sms: { name: 'Mesajlar', icon: IC.sms, bg: '#4E74D9', render: sms },
-  mail: { name: 'E-posta', icon: IC.mail, bg: '#ECEFF3', fg: '#D9442F', render: mail, badge: 1 },
-  notes: { name: 'Notlar', icon: IC.notes, bg: '#F2C230', fg: '#4A3A00', render: notes },
-  find: { name: 'Bul', icon: IC.find, bg: '#19977C', render: find },
-  voice: { name: 'Ses Kaydedici', icon: IC.mic, bg: '#D93A45', render: voice },
-  settings: { name: 'Ayarlar', icon: IC.settings, bg: '#5D6672', render: settings },
-  weather: { name: 'Hava', icon: IC.weather, bg: '#3D8BD1', render: weather },
+  camera: { name: T('Kamera'), icon: IC.camera, bg: '#3A4048', render: camera },
+  gallery: { name: T('Galeri'), icon: IC.gallery, bg: '#ECE7DF', fg: '#B8322A', render: gallery },
+  phone: { name: T('Telefon'), icon: IC.phone, bg: '#2F6FE0', render: phone, badge: 3 },
+  sms: { name: T('Mesajlar'), icon: IC.sms, bg: '#4E74D9', render: sms },
+  mail: { name: T('E-posta'), icon: IC.mail, bg: '#ECEFF3', fg: '#D9442F', render: mail, badge: 1 },
+  notes: { name: T('Notlar'), icon: IC.notes, bg: '#F2C230', fg: '#4A3A00', render: notes },
+  find: { name: T('Bul'), icon: IC.find, bg: '#19977C', render: find },
+  voice: { name: T('Ses Kaydedici'), icon: IC.mic, bg: '#D93A45', render: voice },
+  settings: { name: T('Ayarlar'), icon: IC.settings, bg: '#5D6672', render: settings },
+  weather: { name: T('Hava'), icon: IC.weather, bg: '#3D8BD1', render: weather },
 };
 export const HOME_ORDER = ['kare', 'mail', 'notes', 'find', 'voice', 'sms', 'settings', 'weather'];
 export const DOCK_ORDER = ['phone', 'chat', 'gallery', 'camera'];

@@ -1,6 +1,7 @@
 // Tüm sesler WebAudio ile anlık üretiliyor (dosya yok).
+import { settings, onSettings } from './settings.js';
 let ctx = null;
-let master = null;
+let master = null, sfxBus = null, ambBus = null;
 let rainNode = null;
 let muted = false;
 
@@ -10,11 +11,24 @@ export function initAudio() {
   if (!AC) return;
   ctx = new AC();
   master = ctx.createGain();
-  master.gain.value = 0.8;
   master.connect(ctx.destination);
+  sfxBus = ctx.createGain(); sfxBus.connect(master);
+  ambBus = ctx.createGain(); ambBus.connect(master);
+  applyVolumes();
 }
 
-export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.8; }
+// ses düzeyleri ayarlardan (0–1). Kulak logaritmik duyduğu için kare alınıyor.
+export function applyVolumes() {
+  if (!ctx) return;
+  const c = (v) => Math.max(0, Math.min(1, v)) ** 2 * 1.25;
+  const t = ctx.currentTime;
+  master.gain.setTargetAtTime(muted ? 0 : c(settings.master), t, 0.03);
+  sfxBus.gain.setTargetAtTime(c(settings.sfx), t, 0.03);
+  ambBus.gain.setTargetAtTime(c(settings.ambient), t, 0.03);
+}
+onSettings((k) => { if (k === 'master' || k === 'sfx' || k === 'ambient') applyVolumes(); });
+
+export function setMuted(m) { muted = m; applyVolumes(); }
 export function isMuted() { return muted; }
 
 function noiseBuffer(sec = 2) {
@@ -30,22 +44,22 @@ function env(g, t, a, peak, r) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + a + r);
 }
 
-function tone(freq, dur = 0.12, type = 'sine', vol = 0.2, when = 0) {
+function tone(freq, dur = 0.12, type = 'sine', vol = 0.2, when = 0, bus = sfxBus) {
   if (!ctx) return;
   const t = ctx.currentTime + when;
   const o = ctx.createOscillator(); const g = ctx.createGain();
   o.type = type; o.frequency.value = freq;
   env(g, t, 0.005, vol, dur);
-  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.05);
 }
 
-function noiseHit(dur, freq, q = 1, vol = 0.3, when = 0, type = 'bandpass') {
+function noiseHit(dur, freq, q = 1, vol = 0.3, when = 0, type = 'bandpass', bus = sfxBus) {
   if (!ctx) return;
   const t = ctx.currentTime + when;
   const s = ctx.createBufferSource(); s.buffer = noiseBuffer(Math.max(dur + 0.1, 0.2));
   const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
   const g = ctx.createGain(); env(g, t, 0.004, vol, dur);
-  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.1);
+  s.connect(f).connect(g).connect(bus); s.start(t); s.stop(t + dur + 0.1);
 }
 
 export const sfx = {
@@ -73,10 +87,10 @@ export const sfx = {
     for (let i = 0; i < 6; i++) { o.frequency.setValueAtTime(700, t + i * 0.5); o.frequency.linearRampToValueAtTime(950, t + i * 0.5 + 0.25); }
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.025, t + 0.6); g.gain.linearRampToValueAtTime(0.0001, t + 3);
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1200;
-    o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 3.1);
+    o.connect(f).connect(g).connect(ambBus); o.start(t); o.stop(t + 3.1);
   },
   buzz() { for (let i = 0; i < 3; i++) { tone(170, 0.16, 'square', 0.05, i * 0.22); tone(85, 0.16, 'sawtooth', 0.04, i * 0.22); } },
-  thunder() { noiseHit(2.4, 90, 0.6, 0.55, 0.15, 'lowpass'); noiseHit(1.2, 220, 0.8, 0.25, 0.05, 'lowpass'); },
+  thunder() { noiseHit(2.4, 90, 0.6, 0.55, 0.15, 'lowpass', ambBus); noiseHit(1.2, 220, 0.8, 0.25, 0.05, 'lowpass', ambBus); },
   whoosh() { noiseHit(0.9, 900, 0.4, 0.12, 0, 'bandpass'); },
   click() { noiseHit(0.02, 5000, 1, 0.25); },
   ring() { for (let i = 0; i < 2; i++) { tone(440, 0.4, 'sine', 0.08, i * 0.6); tone(480, 0.4, 'sine', 0.08, i * 0.6); } },
@@ -84,6 +98,7 @@ export const sfx = {
 };
 
 export function vibrate(ms = 20) {
+  if (!settings.vibration) return;
   try {
     const H = window.Capacitor?.Plugins?.Haptics;
     if (H) { H.impact({ style: ms > 40 ? 'HEAVY' : 'LIGHT' }); return; }
@@ -98,7 +113,7 @@ export function startRain() {
   const f2 = ctx.createBiquadFilter(); f2.type = 'highpass'; f2.frequency.value = 200;
   const g = ctx.createGain(); g.gain.value = 0.0001;
   g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 2);
-  s.connect(f).connect(f2).connect(g).connect(master); s.start();
+  s.connect(f).connect(f2).connect(g).connect(ambBus); s.start();
   rainNode = { s, g };
 }
 
@@ -127,7 +142,7 @@ export function playVoiceSegment(kind, dur = 1.6) {
     o.frequency.setValueAtTime(base * (0.9 + Math.random() * 0.3), w);
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500 + Math.random() * 400; f.Q.value = 2;
     const g = ctx.createGain(); env(g, w, 0.02, 0.06, 0.13);
-    o.connect(f).connect(g).connect(master); o.start(w); o.stop(w + 0.2);
+    o.connect(f).connect(g).connect(sfxBus); o.start(w); o.stop(w + 0.2);
   }
   noiseHit(dur, 600, 0.5, 0.03, 0, 'lowpass');
 }

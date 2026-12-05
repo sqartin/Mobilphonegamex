@@ -1,5 +1,6 @@
 // Açılış sinematiği: canvas üzerinde gerçek zamanlı çizilen sahneler.
 import { sfx, vibrate, setRain } from './audio.js';
+import { t as T } from './settings.js';
 
 const W = 400, H = 860;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -300,7 +301,7 @@ function drawPhone(g, t, dur) {
   g.fillStyle = `rgba(0,0,0,${1 - on})`; roundRect(g, -sw / 2, -sh / 2, sw, sh, 20); g.fill();
   g.fillStyle = `rgba(255,255,255,${on})`; g.textAlign = 'center';
   g.font = '300 42px Roboto, sans-serif'; g.fillText('02:14', 0, -sh / 2 + 80);
-  g.font = '400 9px Roboto, sans-serif'; g.fillText('Pazartesi, 23 Kasım', 0, -sh / 2 + 96);
+  g.font = '400 9px Roboto, sans-serif'; g.fillText(T('Pazartesi, 23 Kasım'), 0, -sh / 2 + 96);
   g.strokeStyle = `rgba(230,240,255,${0.5 * on})`; g.lineWidth = 0.8;
   g.beginPath(); g.moveTo(sw / 2, -sh / 2 + 30); g.lineTo(sw / 2 - 34, -sh / 2 + 56); g.lineTo(sw / 2 - 52, -sh / 2 + 50); g.lineTo(sw / 2 - 70, -sh / 2 + 80);
   g.moveTo(sw / 2 - 34, -sh / 2 + 56); g.lineTo(sw / 2 - 30, -sh / 2 + 96); g.stroke();
@@ -317,7 +318,7 @@ function drawPhone(g, t, dur) {
     g.save(); g.translate(0, ph / 2 + 2 + (1 - tagIn) * 30); g.globalAlpha = bagA * tagIn;
     g.fillStyle = '#E9E5DA'; g.fillRect(-70, 0, 140, 28);
     g.fillStyle = '#23262D'; g.font = '500 9px Roboto, sans-serif'; g.textAlign = 'left';
-    g.fillText('Delil 07 · Cep telefonu', -62, 12); g.fillStyle = '#5a5f66'; g.fillText('D. Aras · 23.11.2026 02:11', -62, 23);
+    g.fillText(T('Delil 07 · Cep telefonu'), -62, 12); g.fillStyle = '#5a5f66'; g.fillText('D. Aras · 23.11.2026 02:11', -62, 23);
     g.restore();
     g.globalAlpha = 1;
   }
@@ -360,17 +361,17 @@ export function titleBackdrop(cv) {
 }
 
 const SCENES = [
-  { id: 'street', dur: 8.5, subs: [[0.8, '23 Kasım, 02:04 · Moda, Kadıköy', ['Moda Caddesi 41.', 'Gece yarısından beri yağmur yağıyor.']]] },
-  { id: 'stairs', dur: 9.5, subs: [[0.6, '3. kat sahanlığı', ['Deniz Aras, 28 yaşında, fotoğrafçı.', 'Alt kattaki komşu onu 00:10\'da burada buldu.']], [5.2, 'İlk inceleme', ['Ekip kaza diyor: basamaklar ıslak, topuğu kırık.', 'Ama bileklerinde biri sıkıca tutmuş gibi morluklar var.']]] },
-  { id: 'radiator', dur: 8, subs: [[0.8, '02:11', ['Telefonu kaloriferin arkasında bulundu.', 'Ekranı çatlak, şarjı %14.']]] },
-  { id: 'phone', dur: 7.5, subs: [[0.6, 'Savcılık', ['Savcı sabah dosyayı kaza olarak kapatacak.', 'O zamana kadar telefon sende.']]] },
+  { id: 'street', dur: 8.5, subs: [[0.8, T('23 Kasım, 02:04 · Moda, Kadıköy'), [T('Moda Caddesi 41.'), T('Gece yarısından beri yağmur yağıyor.')]]] },
+  { id: 'stairs', dur: 9.5, subs: [[0.6, T('3. kat sahanlığı'), [T('Deniz Aras, 28 yaşında, fotoğrafçı.'), T('Alt kattaki komşu onu 00:10\'da burada buldu.')]], [5.2, T('İlk inceleme'), [T('Ekip kaza diyor: basamaklar ıslak, topuğu kırık.'), T('Ama bileklerinde biri sıkıca tutmuş gibi morluklar var.')]]] },
+  { id: 'radiator', dur: 8, subs: [[0.8, '02:11', [T('Telefonu kaloriferin arkasında bulundu.'), T('Ekranı çatlak, şarjı %14.')]]] },
+  { id: 'phone', dur: 7.5, subs: [[0.6, T('Savcılık'), [T('Savcı sabah dosyayı kaza olarak kapatacak.'), T('O zamana kadar telefon sende.')]]] },
 ];
 
 export function playCinema(root, onDone) {
   root.innerHTML = `<canvas class="cine"></canvas>
     <div class="letterbox top"></div><div class="letterbox bot"></div>
     <div class="subtitle"><div class="ts"></div><div class="tx"></div></div>
-    <button class="skip">Geç</button>
+    <button class="skip">${T('Geç')}</button>
     <div class="chapter"></div>`;
   const cv = root.querySelector('canvas'), g = cv.getContext('2d');
   let fit = fitCanvas(cv);
