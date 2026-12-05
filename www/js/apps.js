@@ -577,7 +577,7 @@ function cloud(pg, ctx) {
       return;
     }
     pg.innerHTML = `${bar(CLOUD.name || 'Bulut Foto', { back: false, sub: CLOUD.album })}<div class="scroll">
-      <div class="cl-album"><div class="cl-thumbs">${CLOUD.files.map((f, i) => `<div>${art(i === 2 ? 'gull' : ['ferry', 'stairs', 'gull', 'lens'][i])}<span>${f}</span></div>`).join('')}</div>
+      <div class="cl-album"><div class="cl-thumbs">${CLOUD.files.map((f, i) => `<div>${art(CLOUD.thumbs?.[i] || (CASE.id === 1 ? ['ferry', 'stairs', 'gull', 'lens'][i] : `doc|${f}|night`))}<span>${f}</span></div>`).join('')}</div>
       <div class="cl-mem">${T('Paylaşılan albüm')} · ${CLOUD.members}</div></div>
       <div class="section-h">${T('Etkinlik')}</div>
       ${CLOUD.log.map((l) => `<div class="cl-log ${l.alert ? 'alert' : ''}"><div class="cl-dot"></div><div class="mid"><b>${l.who}</b> ${esc(l.text)}<small>${l.time} · ${l.dev}</small>${l.ev ? `<div style="margin-top:8px">${evBtn(l.ev)}</div>` : ''}</div></div>`).join('')}</div>`;

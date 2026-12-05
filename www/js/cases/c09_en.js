@@ -48,7 +48,7 @@ export const EVIDENCE = {
   etut_story:    { title: "Güneş Akademi: 'no skiving just because Ferhat hoca's out'", time: "17 Dec 22:15", note: "At 22:15 the cram school itself posted that Ferhat wasn't there.", app: "Kare", key: true },
   ferhat_find:   { title: "Ferhat's location: the school, 22:38, phone off", time: "17 Dec 22:38", note: "Location sharing left on since 2018. Ferhat's phone went off at the school.", app: "Find", key: true },
   esra_last:     { title: "Hakan to Esra: 'ferhat's here. wants the envelope, shouting'", time: "17 Dec 22:33", note: "Hakan's last message. Ferhat was at the school and there was a fight.", app: "Chat", key: true },
-  ferhat_reply:  { title: "Ferhat: 'i'm at the school, can't come'", time: "17 Dec 21:58", note: "Hakan asked him to come; Ferhat wrote that he wouldn't.", app: "Chat" },
+  ferhat_reply:  { title: "Ferhat: 'i'm at the cram school, can't come'", time: "17 Dec 21:58", note: "Hakan asked him to come; Ferhat wrote that he wouldn't.", app: "Chat" },
   tulay_threat:  { title: "Tülay Erdem: 'I won't let the school's name be dragged through the mud'", time: "15 Dec 16:30", note: "She tried to silence Hakan. Harsh, but no more than that.", app: "Mail" },
   tulay_story:   { title: "Tülay's story: her daughter's henna night, Bakırköy", time: "17 Dec 22:40", note: "At the time of death she was in Bakırköy, at a crowded henna night.", app: "Kare", alibi: "tulay" },
   okan_dershane: { title: "Okan: 'i teach at the cram school but i never showed the draft'", time: "10 Dec 20:15", note: "Okan is both on the committee and at the cram school. A suspicious link.", app: "Chat" },
@@ -103,7 +103,7 @@ export const CHATS = [
       { day: "17 December", msgs: [
         ["me", "someone entered the old general code on the door panel at 21:12. how many people still know that code ferhat", "21:44"],
         ["me", "the tape on the 11-A envelope has been resealed. i'm here. come and talk, or at 8 tomorrow i'm at the district office", "21:44"],
-        ["them", "don't be ridiculous hakan. i'm at the school, study session, can't come. we'll talk tomorrow", "21:58", { ev: "ferhat_reply" }],
+        ["them", "don't be ridiculous hakan. i'm at the cram school, study session, can't come. we'll talk tomorrow", "21:58", { ev: "ferhat_reply" }],
       ]},
     ],
   },
