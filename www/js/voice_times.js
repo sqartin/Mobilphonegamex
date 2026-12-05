@@ -1,7 +1,7 @@
 // tools/gen_voice.py tarafından üretildi. Elle düzenleme.
 export const VOICE_TRACK = {
  "tr": {
-  "dur": 64.3,
+  "dur": 66.0,
   "lines": [
    [
     0.6,
@@ -14,92 +14,92 @@ export const VOICE_TRACK = {
     "v1"
    ],
    [
-    6.5,
+    7.0,
     "Deniz: Konuşacak bir şey kalmadı.",
     "v2"
    ],
    [
-    10.0,
+    9.5,
     "Kadın: Kimse bilmeyecek. Jüri, galeri... kimse.",
     "v1"
    ],
    [
-    13.2,
+    14.2,
     "Deniz: Ben biliyorum.",
     "v2"
    ],
    [
-    15.2,
+    16.1,
     "Kadın: Paranın yarısını al. Yetmiş beş bin. Al, unut gitsin.",
     "v1"
    ],
    [
-    19.6,
+    21.5,
     "Deniz: Para istemiyorum. O fotoğraf benim.",
     "v2"
    ],
    [
-    22.7,
+    24.6,
     "Kadın: Sil şu dosyaları. Hepsini sil, Deniz!",
     "v1"
    ],
    [
-    26.0,
+    27.7,
     "[anlaşılmıyor]",
     "sfx"
    ],
    [
-    27.8,
+    29.5,
     "Deniz: Bırak kolumu! Canımı acıtıyorsun!",
     "v2"
    ],
    [
-    30.9,
+    31.9,
     "Kadın: Bu ne? Kayıt mı alıyorsun? Ver şunu!",
     "v1"
    ],
    [
-    34.1,
+    35.0,
     "Deniz: Hayır! Bırak!",
     "v2"
    ],
    [
-    35.8,
+    36.2,
     "[boğuşma, telefon yere düşüyor]",
     "sfx"
    ],
    [
-    37.5,
+    37.9,
     "[merdivenden düşme sesi]",
     "sfx"
    ],
    [
-    41.8,
+    42.2,
     "[sessizlik]",
     "sfx"
    ],
    [
-    44.6,
+    45.0,
     "Kadın, fısıltıyla: Deniz? ... Deniz?",
     "v1"
    ],
    [
-    47.3,
+    48.7,
     "Erkek, uzaktan: Kim var orada? Ne oluyor?",
     "v3"
    ],
    [
-    51.0,
+    52.7,
     "[aşağı koşan adımlar]",
     "sfx"
    ],
    [
-    54.7,
+    56.4,
     "[dış kapı çarpıyor]",
     "sfx"
    ],
    [
-    59.8,
+    61.5,
     "[kayıt devam ediyor, ses yok]",
     "sfx"
    ]

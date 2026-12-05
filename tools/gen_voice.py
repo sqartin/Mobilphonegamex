@@ -84,7 +84,22 @@ def to_sr(x, sr):
     if sr == SR: return x
     return signal.resample_poly(x, SR, sr)
 
-def speak(lang, v, text, speed, expr):
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voice_src')
+
+def load_clip(path):
+    # hazır seslendirme (ör. ElevenLabs): mono SR'ye çevir, baştaki/sondaki sessizliği kırp
+    p = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-'], capture_output=True, check=True)
+    x = np.frombuffer(p.stdout, '<i2').astype(np.float64) / 32767
+    return x / (np.max(np.abs(x)) + 1e-9)
+
+def clip_for(lang, name):
+    f = os.path.join(SRC, lang, name + '.mp3')
+    return load_clip(f) if os.path.exists(f) else None
+
+def speak(lang, v, text, speed, expr, clip=None):
+    if clip is not None:
+        x = clip_for(lang, clip)
+        if x is not None: return x
     name, pitch, shift = VOICES[lang][v]
     pv = voice(name)
     cfg = SynthesisConfig(length_scale=1 / speed, noise_scale=0.55 + 0.35 * expr, noise_w_scale=0.7 + 0.4 * expr)
@@ -195,11 +210,11 @@ def build(lang):
     t = 0.6
     times = []
     muffled = False
-    for kind, mode, text, speed, expr, gap in SCRIPT[lang]:
+    for i, (kind, mode, text, speed, expr, gap) in enumerate(SCRIPT[lang]):
         if kind == 'sfx':
             x = sfx(mode)
         else:
-            x = speak(lang, kind, text, speed, expr)
+            x = speak(lang, kind, text, speed, expr, f'{i:02d}')
             if mode == 'whisper':
                 x = hp(x, 400) * 0.35
             elif mode == 'far':
@@ -243,9 +258,9 @@ def build_call(lang):
     breath = bp(noise(0.9), 300, 1800) * np.hanning(int(SR * 0.9)) * 0.05
     track = place(track, breath, 0.2)
     t = 1.4
-    for text, gap in CALL[lang][1:]:
+    for j, (text, gap) in enumerate(CALL[lang][1:], 1):
         t += gap * 0.3
-        x = speak(lang, 'v1', text, 0.92, 0.7) * 0.8
+        x = speak(lang, 'v1', text, 0.92, 0.7, f'call_{j}') * 0.8
         track = place(track, x, t)
         t += len(x) / SR + gap
     track = place(track, breath * 1.4, t - 0.6)
@@ -261,9 +276,15 @@ def build_call(lang):
     return round(n / SR, 1)
 
 if __name__ == '__main__':
-    for lang in ('tr', 'en'): print('call', lang, build_call(lang), 's')
+    langs = [a.split('=')[1] for a in sys.argv if a.startswith('--lang=')] or ['tr', 'en']
+    for lang in langs: print('call', lang, build_call(lang), 's')
     if '--call-only' in sys.argv: sys.exit()
-    res = {lang: build(lang) for lang in ('tr', 'en')}
+    vt = os.path.join(ROOT, 'www', 'js', 'voice_times.js')
+    res = {}
+    if os.path.exists(vt):
+        txt = open(vt).read()
+        res = json.loads(txt[txt.index('=') + 1:].strip().rstrip(';'))
+    res.update({lang: build(lang) for lang in langs})
     with open(os.path.join(ROOT, 'www', 'js', 'voice_times.js'), 'w') as f:
         f.write('// tools/gen_voice.py tarafından üretildi. Elle düzenleme.\nexport const VOICE_TRACK = ' + json.dumps(res, ensure_ascii=False, indent=1) + ';\n')
     for k, v in res.items(): print(k, v['dur'], 's')
