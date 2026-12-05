@@ -9,7 +9,7 @@ export const CASE = {
   tagline: "The key witness in the Kenan Uslu trial was poisoned by his stove two days before he was due to testify. That's the story.",
   briefing: [
     "Monday 10:00, Anadolu 14th High Criminal Court. In the trial of former zoning director Kenan Uslu, accused of killing journalist Selda Yurt, the key witness, Recep Aydın, was due to give evidence.",
-    "11 December, 09:40. Tophane, Bursa. The landlord knocks for the rent, smells coal smoke and breaks the door down. Recep Aydın, 61, is dead on the divan.",
+    "27 November, 09:40. Tophane, Bursa. The landlord knocks for the rent, smells coal smoke and breaks the door down. Recep Aydın, 61, is dead on the divan.",
     "The Bursa fire brigade says \"stove poisoning, the sixth this winter\". Recep had moved here from Istanbul because of threats. Very few people knew his address.",
   ],
   radio: "I arrested Kenan Uslu. Recep was my witness. I drove to Bursa myself, I'm outside. You take the phone; if this wasn't an accident, I need to know before Monday.",
@@ -18,7 +18,7 @@ export const CASE = {
     "The smudge on the glass looks like a digit. Draw the number his daughter mentioned, starting from the clearest point of the smudge.",
     "Draw a 7: along the top row left to right (1-2-3), then from the middle down to the bottom left (5-7).",
   ],
-  date: 'Saturday, 11 December', dateShort: 'Sat 11 Dec', clock: '11:20', battery: 22,
+  date: 'Saturday, 27 November', dateShort: 'Sat 27 Nov', clock: '11:20', battery: 22,
   rain: false, wifi: 'Sonmez_Ev', device: 'Nova 5',
   weather: { temp: '-1°', place: 'Bursa, snow', city: 'Bursa', now: 'Light snow · Feels like -5°', desc: 'Snow continuing until evening', note: "No wind on Friday night, the air was still. The fire brigade says chimneys don't draw on nights like that; but this house's chimney drew fine." },
   lock: [
@@ -35,12 +35,12 @@ export const CASE = {
     job: 'Retired car mechanic, witness in the Kenan Uslu trial',
     facts: [
       ['Address', 'Tophane Sk. No:14, ground floor, Osmangazi, Bursa (tenant, 8 months)'],
-      ['Found', '11 December 09:40, on the divan in the living room'],
+      ['Found', '27 November 09:40, on the divan in the living room'],
       ['Smudge on the screen', "He was left-handed; he held the phone in his left hand and unlocked it with his left thumb. A greasy trace on the glass: a horizontal line along the top row, and a diagonal from the top right corner down to the bottom left. The top left dot is the clearest."],
       ["Daughter's statement", "\"Dad always made his pattern the door number of his old shop. Aydın Oto, Ataşehir industrial estate, number 7.\""],
     ],
     reportTitle: 'Preliminary autopsy report',
-    coroner: "Time of death between 01:00 and 04:00 on 11 December. Carbon monoxide poisoning. Diazepam found in the blood; no such drug was ever prescribed to Recep Aydın. The stove's damper was in the closed position. The top shelf of the cupboard is empty, with a rectangular mark in the dust.",
+    coroner: "Time of death between 01:00 and 04:00 on 27 November. Carbon monoxide poisoning. Diazepam found in the blood; no such drug was ever prescribed to Recep Aydın. The stove's damper was in the closed position. The top shelf of the cupboard is empty, with a rectangular mark in the dust.",
     pin: '12357',
     lockType: 'pattern',
   },
@@ -54,21 +54,21 @@ export const CASE = {
 
 export const EVIDENCE = {
   protection_denied: { title: 'Police: witness protection request refused', time: '29 Nov 15:40', note: "Recep asked for protection and was refused. That correspondence put his Bursa address on the official record.", app: 'Mail' },
-  bulent_offer:   { title: 'Bülent: "name your price usta"', time: '6 Dec 22:10', note: "A bribe, then a threat about his daughter. Bülent's motive is plain.", app: 'Chat' },
-  fikret_fight:   { title: 'Fikret: "keep me out of this recep"', time: '10 Dec 21:15', note: "Fikret has something to fear too: his own false statement. After the row he heads back to Istanbul.", app: 'Chat' },
-  fikret_story:   { title: "Fikret's story: Osmangazi Bridge, 22:58", time: '10 Dec 22:58', note: "At 22:58 Fikret is 90 km from Bursa. Recep is still texting at 23:20 and 23:40.", app: 'Kare', alibi: 'fikret' },
-  landlord_angry: { title: 'Hayri: "on the 15th, either the rent or the key"', time: '1 Dec 11:05', note: "The landlord wants Recep out. But a dead tenant doesn't pay rent.", app: 'Chat' },
+  bulent_offer:   { title: 'Bülent: "name your price usta"', time: '22 Nov 22:10', note: "A bribe, then a threat about his daughter. Bülent's motive is plain.", app: 'Chat' },
+  fikret_fight:   { title: 'Fikret: "keep me out of this recep"', time: '26 Nov 21:15', note: "Fikret has something to fear too: his own false statement. After the row he heads back to Istanbul.", app: 'Chat' },
+  fikret_story:   { title: "Fikret's story: Osmangazi Bridge, 22:58", time: '26 Nov 22:58', note: "At 22:58 Fikret is 90 km from Bursa. Recep is still texting at 23:20 and 23:40.", app: 'Kare', alibi: 'fikret' },
+  landlord_angry: { title: 'Hayri: "on the 15th, either the rent or the key"', time: '17 Nov 11:05', note: "The landlord wants Recep out. But a dead tenant doesn't pay rent.", app: 'Chat' },
   chimney_receipt: { title: 'Chimney sweep receipt: 20 November, stove and chimney cleaned', time: '20 Nov 14:12', note: "The chimney was cleaned three weeks ago. The \"blocked chimney accident\" story doesn't hold.", app: 'Gallery', key: true },
-  watch_note:     { title: 'Note: "grey doblo 34 RK 0712 across the road for 3 days"', time: '3 Dec 23:12', note: "Someone had been watching Recep's house for days. Recep even told the police.", app: 'Notes', key: true },
-  plate_photo:    { title: 'Photo: grey Doblo across the road, 34 RK 0712', time: '3 Dec 23:10', note: "The car watching the house. Istanbul plates.", app: 'Gallery', key: true },
-  ride_msg:       { title: 'Recep: "yavuz abi drove me to the hospital, he has a grey doblo"', time: '8 Dec 13:40', note: "Yavuz, the \"man from Erzurum\" he met at the coffee house, drives the grey Doblo that was watching the house. It was there before they ever met.", app: 'Chat', key: true },
-  table_photo:    { title: "Photo: two glasses on Recep's table, 22:05", time: '10 Dec 22:05', note: "\"Yavuz abi's Erzurum tea.\" Yavuz is in Recep's house at 22:05.", app: 'Gallery', key: true },
-  kahve_left:     { title: 'Nuri the café owner: "they left together with yavuz at 21:40"', time: '11 Dec 10:34', note: "They didn't part at the coffee house; they walked off together towards Recep's place.", app: 'Chat' },
-  borrow_msg:     { title: 'Recep: "yavuz abis battery died, he called from mine"', time: '10 Dec 23:20', note: "That night Yavuz called someone on Recep's phone. There's no such call in the call history: it was deleted.", app: 'Chat', key: true },
-  order_sms:      { title: '0532 400 77 07: "It will be done before Monday."', time: '10 Dec 22:21', note: "A deleted SMS, still in the notification history. The number Yavuz called answered back: this is the order.", app: 'Settings', key: true },
-  detector_off:   { title: 'GazAlarm: detector battery compartment opened, 00:07', time: '11 Dec 00:07', note: "CO was normal at 23:58. At 00:07 someone took the detector's battery out. Recep was drugged asleep by then.", app: 'Settings', key: true },
+  watch_note:     { title: 'Note: "grey doblo 34 RK 0712 across the road for 3 days"', time: '19 Nov 23:12', note: "Someone had been watching Recep's house for days. Recep even told the police.", app: 'Notes', key: true },
+  plate_photo:    { title: 'Photo: grey Doblo across the road, 34 RK 0712', time: '19 Nov 23:10', note: "The car watching the house. Istanbul plates.", app: 'Gallery', key: true },
+  ride_msg:       { title: 'Recep: "yavuz abi drove me to the hospital, he has a grey doblo"', time: '24 Nov 13:40', note: "Yavuz, the \"man from Erzurum\" he met at the coffee house, drives the grey Doblo that was watching the house. It was there before they ever met.", app: 'Chat', key: true },
+  table_photo:    { title: "Photo: two glasses on Recep's table, 22:05", time: '26 Nov 22:05', note: "\"Yavuz abi's Erzurum tea.\" Yavuz is in Recep's house at 22:05.", app: 'Gallery', key: true },
+  kahve_left:     { title: 'Nuri the café owner: "they left together with yavuz at 21:40"', time: '27 Nov 10:34', note: "They didn't part at the coffee house; they walked off together towards Recep's place.", app: 'Chat' },
+  borrow_msg:     { title: 'Recep: "yavuz abis battery died, he called from mine"', time: '26 Nov 23:20', note: "That night Yavuz called someone on Recep's phone. There's no such call in the call history: it was deleted.", app: 'Chat', key: true },
+  order_sms:      { title: '0532 400 77 07: "It will be done before Monday."', time: '26 Nov 22:21', note: "A deleted SMS, still in the notification history. The number Yavuz called answered back: this is the order.", app: 'Settings', key: true },
+  detector_off:   { title: 'GazAlarm: detector battery compartment opened, 00:07', time: '27 Nov 00:07', note: "CO was normal at 23:58. At 00:07 someone took the detector's battery out. Recep was drugged asleep by then.", app: 'Settings', key: true },
   detector_setup: { title: 'Esra: "the detector is linked to your phone, never take the battery out"', time: '21 Nov 18:30', note: "The detector reported every event to Recep's phone.", app: 'Chat' },
-  rehearsal:      { title: 'Voice memo: rehearsing for court', time: '9 Dec 21:30', note: "Recep's real evidence: a photo of the man at the brake line, in an envelope on the top shelf of the cupboard. There was no envelope at the scene.", app: 'Voice Recorder' },
+  rehearsal:      { title: 'Voice memo: rehearsing for court', time: '25 Nov 21:30', note: "Recep's real evidence: a photo of the man at the brake line, in an envelope on the top shelf of the cupboard. There was no envelope at the scene.", app: 'Voice Recorder' },
 };
 
 export const HINTS = [
@@ -90,16 +90,16 @@ export const CHATS = [
         ['them', 'dad i put the detector in, its linked to your phone. never take the battery out, if it beeps open the window', '18:30', { ev: 'detector_setup' }],
         ['me', 'ok my girl dont you worry', '18:41'],
       ]},
-      { day: '3 December', msgs: [
+      { day: '19 November', msgs: [
         ['me', 'esra theres a car across the road for 3 days now. someone sits in it', '23:14'],
         ['them', 'dad please call the police', '23:15'],
         ['me', 'i did. they said put it in writing', '23:20'],
       ]},
-      { day: '8 December', msgs: [
+      { day: '24 November', msgs: [
         ['me', 'yavuz abi from the coffee house drove me to the hospital for my blood pressure. he has a grey doblo, good man', '13:40', { ev: 'ride_msg' }],
         ['them', 'oh good, at least youre not alone', '13:52'],
       ]},
-      { day: '10 December', msgs: [
+      { day: '26 November', msgs: [
         ['me', 'yavuz abi came over, we brewed the tea he brought from erzurum 😊', '22:06'],
         ['them', 'dad no alcohol right, you have your blood pressure pills', '22:10'],
         ['me', 'no my girl just tea. yavuz abis battery died, he called his boss from mine. hes going in late tomorrow', '23:20', { ev: 'borrow_msg' }],
@@ -107,7 +107,7 @@ export const CHATS = [
         ['them', 'ok daddy ❤️ im glad youre going but im scared', '23:25'],
         ['me', 'dont be scared. ill tell the truth thats all', '23:40'],
       ]},
-      { day: '11 December', msgs: [
+      { day: '27 November', msgs: [
         ['them', 'morning dad ☀️', '08:00'],
         ['them', 'dad?', '09:00'],
         ['them', 'hayri bey called. dad please pick up', '10:15'],
@@ -122,11 +122,11 @@ export const CHATS = [
         ['them', 'recep abi its yavuz from the coffee house. save my number', '20:10'],
         ['me', 'saved it friend', '20:15'],
       ]},
-      { day: '8 December', msgs: [
+      { day: '24 November', msgs: [
         ['them', 'abi let me drive you to the hospital, my car is downstairs', '08:32'],
         ['me', 'god bless you', '08:35'],
       ]},
-      { day: '10 December', msgs: [
+      { day: '26 November', msgs: [
         ['them', 'abi bringing the erzurum tea, there in 10 mins', '21:50'],
         ['me', 'come, door is open', '21:51'],
       ]},
@@ -136,16 +136,16 @@ export const CHATS = [
     id: 'kahve', name: 'Tophane Coffee House ☕', initials: 'TK', color: '#7E6A3C', last: '10:40', unread: 7, group: true,
     status: 'Nuri (owner), Cemal, Yavuz Abi, You',
     days: [
-      { day: '9 December', msgs: [
+      { day: '25 November', msgs: [
         ['Yavuz Abi', 'okey tomorrow night lads?', '18:00'],
         ['me', 'yes', '18:05'],
         ['Cemal', 'recep abis off to istanbul on monday, farewell game 😄', '18:10'],
       ]},
-      { day: '10 December', msgs: [
+      { day: '26 November', msgs: [
         ['Nuri', 'that fikret guy was shouting in the café, hes not welcome back', '21:05'],
         ['Yavuz Abi', 'recep abi im heading off too, lets walk together', '21:35'],
       ]},
-      { day: '11 December', msgs: [
+      { day: '27 November', msgs: [
         ['Nuri', 'we lost recep abi. the stove got him', '10:30'],
         ['Cemal', 'god rest his soul', '10:31'],
         ['Nuri', 'last night at 21:40 he left with yavuz, they walked off towards recep abis place', '10:34', { ev: 'kahve_left' }],
@@ -155,17 +155,17 @@ export const CHATS = [
     ],
   },
   {
-    id: 'bulent', name: 'Bülent Uslu', initials: 'BU', color: '#3F5F8A', last: '9 Dec', unread: 1,
+    id: 'bulent', name: 'Bülent Uslu', initials: 'BU', color: '#3F5F8A', last: '25 Nov', unread: 1,
     status: 'last seen yesterday 19:06',
     days: [
       { day: '29 November', msgs: [
         ['them', 'Recep Usta, this is Bülent Uslu. Let\'s have a coffee and talk.', '12:30'],
       ]},
-      { day: '6 December', msgs: [
+      { day: '22 November', msgs: [
         ['them', 'name your price usta. if you dont walk into that courtroom on monday everyone wins', '22:10', { ev: 'bulent_offer' }],
         ['me', 'ill say what i saw that night. dont write to me again', '22:31'],
       ]},
-      { day: '9 December', msgs: [
+      { day: '25 November', msgs: [
         ['them', "im asking one last time. your daughter lives in kadıköy doesnt she, lovely area", '21:44'],
       ]},
     ],
@@ -174,7 +174,7 @@ export const CHATS = [
     id: 'fikret', name: 'Fikret', initials: 'F', color: '#9A4A4A', last: 'Yesterday 21:22', unread: 0,
     status: 'last seen yesterday 22:59',
     days: [
-      { day: '10 December', msgs: [
+      { day: '26 November', msgs: [
         ['them', "im in bursa, coming to the coffee house", '17:10'],
         ['them', 'keep me out of this recep. i said there was nobody in the shop that night, leave it that way', '21:15', { ev: 'fikret_fight' }],
         ['me', 'look to your own conscience fikret. im going to say what i saw', '21:20'],
@@ -190,11 +190,11 @@ export const CHATS = [
         ['them', 'the sweep came, stove and chimney both cleaned. sending you the receipt', '14:12'],
         ['me', 'thank you hayri bey', '14:30'],
       ]},
-      { day: '1 December', msgs: [
+      { day: '17 November', msgs: [
         ['them', "Recep Bey, no rent for three months. On the 15th, either the rent or the key", '11:05', { ev: 'landlord_angry' }],
         ['me', 'hayri bey i have court on monday, ill sort it after that i promise', '11:20'],
       ]},
-      { day: '11 December', msgs: [
+      { day: '27 November', msgs: [
         ['them', 'Recep Bey open the door, I\'ve come for the rent', '09:20'],
         ['them', 'i can smell coal smoke recep bey!!', '09:25'],
       ]},
@@ -209,9 +209,9 @@ export const CALLS = [
   { name: 'Esra (my girl)', type: 'out', time: '20:30', day: 'Yesterday', dur: '9 min' },
   { name: 'Bülent Uslu', type: 'missed', time: '19:05', day: 'Yesterday' },
   { name: 'Fikret', type: 'in', time: '17:10', day: 'Yesterday', dur: '1 min' },
-  { name: 'Bülent Uslu', type: 'missed', time: '21:40', day: '9 Dec' },
-  { name: 'Anadolu Prosecutor\'s Office', type: 'in', time: '11:00', day: '8 Dec', dur: '4 min' },
-  { name: 'Yavuz Abi (coffee house)', type: 'in', time: '08:30', day: '8 Dec', dur: '1 min' },
+  { name: 'Bülent Uslu', type: 'missed', time: '21:40', day: '25 Nov' },
+  { name: 'Anadolu Prosecutor\'s Office', type: 'in', time: '11:00', day: '24 Nov', dur: '4 min' },
+  { name: 'Yavuz Abi (coffee house)', type: 'in', time: '08:30', day: '24 Nov', dur: '1 min' },
 ];
 
 export const MAILS = [
@@ -225,15 +225,15 @@ export const MAILS = [
     ],
   },
   {
-    id: 'm2', from: 'Anadolu 14th High Criminal Court', addr: 'uyap-bildirim@adalet.gov.tr', subject: 'Witness summons · case 2027/88', time: '09:00', date: '2 Dec', unread: false,
+    id: 'm2', from: 'Anadolu 14th High Criminal Court', addr: 'uyap-bildirim@adalet.gov.tr', subject: 'Witness summons · case 2027/88', time: '09:00', date: '18 Nov', unread: false,
     body: [
       'Defendant: Kenan Uslu. Charge: Intentional homicide.',
-      'You are required to appear before the court on Monday 13.12.2027 at 10:00 to be heard as a witness.',
+      'You are required to appear before the court on Monday 29.11.2027 at 10:00 to be heard as a witness.',
       'Failure to appear may result in an order for you to be brought by force.',
     ],
   },
   {
-    id: 'm3', from: 'Anadolu Chief Prosecutor\'s Office', addr: 'savcilik@adalet.gov.tr', subject: 'Pre-hearing information', time: '11:20', date: '8 Dec', unread: false,
+    id: 'm3', from: 'Anadolu Chief Prosecutor\'s Office', addr: 'savcilik@adalet.gov.tr', subject: 'Pre-hearing information', time: '11:20', date: '24 Nov', unread: false,
     body: [
       'Recep Bey,',
       'We will meet you at the courthouse entrance at 09:30 on Monday. Don\'t forget to bring the original photo; a copy may not be enough.',
@@ -249,26 +249,26 @@ export const MAILS = [
 ];
 
 export const SMS = [
-  { from: 'Bursa Metropolitan', text: 'Heavy snow expected from Friday night. Residents using stoves, please keep rooms ventilated.', time: '10 Dec' },
+  { from: 'Bursa Metropolitan', text: 'Heavy snow expected from Friday night. Residents using stoves, please keep rooms ventilated.', time: '26 Nov' },
   { from: 'GazAlarm', text: 'Setup complete. Device name: Living room.', time: '21 Nov' },
-  { from: 'Uludağ Pharmacy', text: 'Your blood pressure medication is ready.', time: '7 Dec' },
+  { from: 'Uludağ Pharmacy', text: 'Your blood pressure medication is ready.', time: '23 Nov' },
 ];
 
 export const NOTES = [
-  { id: 'n1', title: 'car', date: '3 Dec 23:12', body: "grey doblo 34 RK 0712\nacross the road for three days\nsomeone sits in it in the evenings, smoking\ntold the police. they said put it in writing", ev: 'watch_note' },
-  { id: 'n2', title: 'monday', date: '9 Dec', body: "07:00 bus station, esra will meet me\nID, summons\ndon't forget the envelope (cupboard top shelf)\ntie?" },
-  { id: 'n3', title: 'medicines', date: '7 Dec', body: "blood pressure 1 in the morning\nno other medicine. i don't take sleeping pills (dr. aksu)" },
+  { id: 'n1', title: 'car', date: '19 Nov 23:12', body: "grey doblo 34 RK 0712\nacross the road for three days\nsomeone sits in it in the evenings, smoking\ntold the police. they said put it in writing", ev: 'watch_note' },
+  { id: 'n2', title: 'monday', date: '25 Nov', body: "07:00 bus station, esra will meet me\nID, summons\ndon't forget the envelope (cupboard top shelf)\ntie?" },
+  { id: 'n3', title: 'medicines', date: '23 Nov', body: "blood pressure 1 in the morning\nno other medicine. i don't take sleeping pills (dr. aksu)" },
 ];
 
 export const PHOTOS = [
-  { id: 'p_table', art: "cafe|yavuz abi's erzurum tea · two glasses|night", date: '10 Dec 2027', time: '22:05', file: 'IMG_20271210_220511.jpg', cam: 'Rear camera', size: '2.2 MB', loc: 'Tophane, Osmangazi', ev: 'table_photo' },
-  { id: 'p_plate', art: 'car|34 RK 0712|night|#8A8D91', date: '3 Dec 2027', time: '23:10', file: 'IMG_20271203_231004.jpg', cam: 'Rear camera · Night mode', size: '1.7 MB', loc: 'Tophane Sk., opposite pavement', ev: 'plate_photo' },
+  { id: 'p_table', art: "cafe|yavuz abi's erzurum tea · two glasses|night", date: '26 Nov 2027', time: '22:05', file: 'IMG_20271126_220511.jpg', cam: 'Rear camera', size: '2.2 MB', loc: 'Tophane, Osmangazi', ev: 'table_photo' },
+  { id: 'p_plate', art: 'car|34 RK 0712|night|#8A8D91', date: '19 Nov 2027', time: '23:10', file: 'IMG_20271119_231004.jpg', cam: 'Rear camera · Night mode', size: '1.7 MB', loc: 'Tophane Sk., opposite pavement', ev: 'plate_photo' },
   { id: 'p_chimney', art: 'receipt|ULUDAĞ CHIMNEY SWEEP · 20.11.2027 · Tophane Sk. No:14 · Stove + chimney cleaned · PAID', date: '20 Nov 2027', time: '14:12', file: 'IMG-20271120-WA0003.jpg', cam: 'Saved from chat', size: '0.4 MB', loc: '—', ev: 'chimney_receipt' },
   { id: 'p_detector', art: 'doc|GAZALARM CO DETECTOR · linked to phone ✓', date: '21 Nov 2027', time: '18:27', file: 'IMG_20271121_182740.jpg', cam: 'Rear camera', size: '1.9 MB', loc: 'Tophane, Osmangazi' },
-  { id: 'p_summons', art: 'doc|WITNESS SUMMONS · 13.12.2027 10:00', date: '2 Dec 2027', time: '09:14', file: 'IMG_20271202_091422.jpg', cam: 'Rear camera', size: '2.0 MB', loc: 'Tophane, Osmangazi' },
+  { id: 'p_summons', art: 'doc|WITNESS SUMMONS · 29.11.2027 10:00', date: '18 Nov 2027', time: '09:14', file: 'IMG_20271118_091422.jpg', cam: 'Rear camera', size: '2.0 MB', loc: 'Tophane, Osmangazi' },
   { id: 'p_shop', art: 'shop|AYDIN OTO · 7|day|#C25B2B', date: '30 Jun 2025', time: '18:00', file: 'IMG_20250630_180002.jpg', cam: 'Rear camera', size: '3.2 MB', loc: 'Ataşehir industrial estate' },
   { id: 'p_esra', art: 'portrait|esra · kadıköy|day|#B04A4A', date: '14 Sep 2027', time: '16:20', file: 'IMG_20270914_162033.jpg', cam: 'Rear camera', size: '2.8 MB', loc: 'Kadıköy, Istanbul' },
-  { id: 'p_snow', art: 'street|TOPHANE|snow', date: '9 Dec 2027', time: '08:10', file: 'IMG_20271209_081019.jpg', cam: 'Rear camera', size: '2.5 MB', loc: 'Tophane, Osmangazi' },
+  { id: 'p_snow', art: 'street|TOPHANE|snow', date: '25 Nov 2027', time: '08:10', file: 'IMG_20271125_081019.jpg', cam: 'Rear camera', size: '2.5 MB', loc: 'Tophane, Osmangazi' },
 ];
 
 export const KARE = {
@@ -286,7 +286,7 @@ export const KARE = {
 
 export const VOICE = {
   name: 'Recording: for Monday',
-  date: '9 Dec 2027, 21:30',
+  date: '25 Nov 2027, 21:30',
   dur: 76,
   ev: 'rehearsal',
   lines: [
@@ -303,7 +303,7 @@ export const VOICE = {
   ],
 };
 
-export const VOICE_OTHERS = [['Recording: for Monday (1)', '7 Dec 2027 · 22:05', 48], ['Recording 003', '19 Nov 2027 · 10:40', 12]];
+export const VOICE_OTHERS = [['Recording: for Monday (1)', '23 Nov 2027 · 22:05', 48], ['Recording 003', '19 Nov 2027 · 10:40', 12]];
 
 export const NOTIF_HISTORY = [
   { app: 'Chat', who: 'Esra (my girl)', text: 'hayri bey called. dad please pick up', time: 'Sat 10:15' },
@@ -329,10 +329,10 @@ export const PAIRS = [
 ];
 
 export const TIMELINE = [
-  ['10 Dec 23:40', "Recep's last message", false],
-  ['11 Dec 01:00', 'Autopsy: time of death 01:00 – 04:00', true],
-  ['11 Dec 09:40', 'Landlord breaks the door down, body found', false],
-  ['13 Dec 10:00', 'Kenan Uslu trial, hearing', false],
+  ['26 Nov 23:40', "Recep's last message", false],
+  ['27 Nov 01:00', 'Autopsy: time of death 01:00 – 04:00', true],
+  ['27 Nov 09:40', 'Landlord breaks the door down, body found', false],
+  ['29 Nov 10:00', 'Kenan Uslu trial, hearing', false],
 ];
 
 export const TIPS = {
