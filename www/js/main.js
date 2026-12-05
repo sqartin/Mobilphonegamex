@@ -1,4 +1,4 @@
-import { CASE, EVIDENCE, HINTS, ACCUSE } from './data.js';
+import { CASE, EVIDENCE, HINTS, ACCUSE, CASE_ID, CASES, PAIRS, TIMELINE, ENDING, META } from './data.js';
 import { art } from './art.js';
 import { IC } from './icons.js';
 import { initAudio, sfx, vibrate, startRain, setRain, stopRain } from './audio.js';
@@ -9,7 +9,11 @@ import { settings, t, LANG, applyBodyFlags } from './settings.js';
 import { openSettings, openSheet, confirmSheet, closeTopOverlay, HOWTO, ABOUT } from './menu.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const SAVE_KEY = 'sonkare.save.v1';
+const SAVE_KEY = CASE_ID === 1 ? 'sonkare.save.v1' : `sonkare.save.c${CASE_ID}`;
+const PROG_KEY = 'sonkare.progress';
+export function progress() { try { return JSON.parse(localStorage.getItem(PROG_KEY)) || {}; } catch (e) { return {}; } }
+const isOpen = (id) => id === 1 || !!progress()[id - 1] || !!progress()[id];
+const chapterNo = (id = CASE_ID) => t('Bölüm {n}', { n: id });
 
 // ---------------- Durum ----------------
 export const state = {
@@ -47,13 +51,7 @@ export function addEvidence(id) {
   });
   updateCount(true);
   // iki delil birbirine bağlanınca kısa bir not
-  const pairs = [
-    [['umbrella_photo', 'umbrella_post'], t('Bulanık fotoğraftaki şemsiye Ece\'nin şemsiyesi.')],
-    [['raw_original', 'contest_win'], t('Ödül alan fotoğrafın ham dosyası Deniz\'de. Fotoğrafı Deniz çekmiş.')],
-    [['ece_story', 'location'], t('Ece evde olduğunu söylüyor ama konumu 23:36\'da Deniz\'in binasında.')],
-    [['kerem_story', 'kerem_left'], t('Kerem 22:52\'de gitmiş, 23:34\'te Beşiktaş\'ta. Ölüm saatinde orada değil.')],
-    [['deleted_msgs', 'spare_key'], t('Ece\'de yedek anahtar varmış, geleceğini de yazmış.')],
-  ];
+  const pairs = PAIRS;
   for (const [ids, line] of pairs) {
     if (settings.guide && ids.includes(id) && ids.every(hasEv)) setTimeout(() => toast(line, 'note', 4200), 1400);
   }
@@ -88,8 +86,9 @@ export function toast(text, type = 'os', ms = 2400, label) {
 // ---------------- Saat ----------------
 const startClock = Date.now();
 export function nowStr() {
-  const mins = 14 + Math.floor((Date.now() - startClock) / 60000);
-  return `02:${String(mins % 60).padStart(2, '0')}`;
+  const [h0, m0] = (CASE.clock || '02:14').split(':').map(Number);
+  const tot = h0 * 60 + m0 + Math.floor((Date.now() - startClock) / 60000);
+  return `${String(Math.floor(tot / 60) % 24).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
 }
 setInterval(() => { $('#sb-time').textContent = nowStr(); const lc = $('.lock-clock .t'); if (lc) lc.textContent = nowStr(); }, 5000);
 
@@ -99,49 +98,109 @@ function showTitle() {
   const el = $('#title-screen');
   const has = state.started;
   const item = (a, label, sub = '') => `<button class="mitem" data-a="${a}"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}${IC.chevR}</button>`;
+  const solvedN = Object.keys(progress()).length;
   el.innerHTML = `
     <canvas class="cine"></canvas><div class="shade"></div>
-    <div class="ttop"><span class="case-no">${t('Dosya')} 2026/1123</span><button class="sound-t" data-a="settings" aria-label="${t('Ayarlar')}">${IC.gear}</button></div>
+    <div class="ttop"><span class="case-no">${chapterNo()} · ${META.title}</span><button class="sound-t" data-a="settings" aria-label="${t('Ayarlar')}">${IC.gear}</button></div>
     <div class="title-inner">
       <div class="vf"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-        <h1>Son Kare</h1><div class="rec"><b></b>02:14 · Moda</div></div>
-      <p>${t('Deniz Aras merdivenden düşüp öldü. Herkes kaza diyor. Telefonu sende.')}</p>
+        <h1>Son Kare</h1><div class="rec"><b></b>${CASE.clock} · ${META.place.split(',')[0]}</div></div>
+      <p><b class="chap">${chapterNo()}: ${META.title}</b><br>${CASE.tagline}</p>
       <div class="btns">
         ${has
           ? `<button class="tbtn" data-a="cont">${t('Devam et')} <small>${state.solved ? t('Çözüldü') : t('{n} delil', { n: state.evidence.length })}</small></button>`
-          : `<button class="tbtn" data-a="new">${t('Yeni oyun')}</button>`}
+          : `<button class="tbtn" data-a="new">${CASE_ID === 1 ? t('Yeni oyun') : t('Bölüme başla')}</button>`}
         <div class="menu">
-          ${has ? item('new', t('Yeni oyun')) : ''}
+          ${item('chapters', t('Bölümler'), `${solvedN}/${CASES.length}`)}
+          ${has ? item('new', t('Bölümü baştan oyna')) : ''}
           ${item('settings', t('Ayarlar'))}
           ${item('howto', t('Nasıl oynanır'))}
           ${item('about', t('Hakkında'))}
         </div>
       </div>
     </div>
-    <div class="tfoot">${LANG === 'en' ? 'EN' : 'TR'} · v1.2</div>
+    <div class="tfoot">${LANG === 'en' ? 'EN' : 'TR'} · v2.0</div>
     <div class="shutter"></div>`;
   el.classList.add('on');
   stopBackdrop && stopBackdrop();
   stopBackdrop = titleBackdrop(el.querySelector('canvas'));
   setTimeout(() => { if (el.classList.contains('on')) { el.querySelector('.shutter').classList.add('go'); sfx.shutter(); } }, settings.reduceMotion ? 200 : 1900);
-  // ilk dokunuşta yağmur sesi başlasın
-  el.addEventListener('pointerdown', () => { initAudio(); startRain(); setRain(0.14); }, { once: true });
-  const leave = (fn) => {
-    el.classList.add('leaving');
-    setTimeout(() => { stopBackdrop && stopBackdrop(); stopBackdrop = null; el.classList.remove('on', 'leaving'); el.innerHTML = ''; fn(); }, 700);
-  };
-  const startNew = () => { reset(); state.started = true; save(); leave(settings.intro ? playIntro : () => { startRain(); setRain(0.05); enterPhone(true); }); };
+  // ilk dokunuşta ortam sesi başlasın
+  el.addEventListener('pointerdown', () => { initAudio(); startRain(); rain(0.14); }, { once: true });
   el.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
     initAudio(); sfx.tap(); vibrate(8);
     const a = b.dataset.a;
     if (a === 'new') {
-      if (state.started && state.evidence.length) confirmSheet(t('Yeni oyun'), t('Kayıtlı ilerlemen ({n} delil) silinecek.', { n: state.evidence.length }), t('Baştan başla'), startNew);
+      if (state.started && state.evidence.length) confirmSheet(t('Bölümü baştan oyna'), t('Bu bölümdeki ilerlemen ({n} delil) silinecek.', { n: state.evidence.length }), t('Baştan başla'), startNew);
       else startNew();
-    } else if (a === 'cont') leave(() => { startRain(); setRain(0.05); enterPhone(); });
+    } else if (a === 'cont') leaveTitle(() => { startRain(); rain(0.05); enterPhone(); });
+    else if (a === 'chapters') openChapters();
     else if (a === 'settings') openSettings({ onReset: () => { reset(); showTitle(); } });
     else if (a === 'howto') openSheet({ title: t('Nasıl oynanır'), body: HOWTO(), buttons: [{ label: t('Tamam') }], wide: true });
     else if (a === 'about') openSheet({ title: 'Son Kare', body: ABOUT(), buttons: [{ label: t('Kapat') }] });
   });
+}
+
+const rain = (v) => setRain(CASE.rain === false ? v * 0.15 : v);
+
+function leaveTitle(fn) {
+  const el = $('#title-screen');
+  el.classList.add('leaving');
+  setTimeout(() => { stopBackdrop && stopBackdrop(); stopBackdrop = null; el.classList.remove('on', 'leaving'); el.innerHTML = ''; fn(); }, 700);
+}
+function startNew() {
+  reset(); state.started = true; save();
+  leaveTitle(CASE_ID === 1 && settings.intro ? playIntro : briefing);
+}
+
+// Bölüm başında kısa dosya brifingi (bölüm 1'de sinematik var)
+function briefing() {
+  startRain(); rain(0.05);
+  const el = $('#intro');
+  const v = CASE.victim;
+  el.innerHTML = `<div class="brief"><div class="b-no">${chapterNo()} · ${t('Dosya')} ${CASE.fileNo}</div><h1>${META.title}</h1><div class="b-place">${META.place}</div>
+    <div class="b-lines">${(CASE.briefing || [CASE.tagline]).map((l, i) => `<p style="animation-delay:${0.5 + i * 0.9}s">${l}</p>`).join('')}</div>
+    <div class="b-radio" style="animation-delay:${0.8 + (CASE.briefing || [1]).length * 0.9}s"><span>${CASE.radioFrom || t('Telsiz · Komiser Aylin')}</span>${CASE.radio || t('Telefon sende. Sabaha kadar vaktin var.')}</div>
+    <button class="tbtn" style="animation-delay:${1.2 + (CASE.briefing || [1]).length * 0.9}s">${t('Telefonu al')} ${IC.chevR}</button></div>`;
+  el.classList.add('on');
+  sfx.radio();
+  el.querySelector('.tbtn').onclick = () => {
+    sfx.tap();
+    el.style.transition = 'opacity .5s'; el.style.opacity = '0';
+    enterPhone(true);
+    setTimeout(() => { el.classList.remove('on'); el.style.opacity = ''; el.style.transition = ''; el.innerHTML = ''; }, 520);
+  };
+  void v;
+}
+
+// Bölüm listesi
+function openChapters() {
+  const pr = progress();
+  const seasons = [...new Set(CASES.map((c) => c.season))];
+  const SN = { 1: t('1. Sezon · İstanbul'), 2: t('2. Sezon · Anadolu'), 3: t('3. Sezon · Son Dosya') };
+  const body = seasons.map((sn) => `<h3 class="sea">${SN[sn] || t('{n}. Sezon', { n: sn })}</h3><div class="chaps">${CASES.filter((c) => c.season === sn).map((c) => {
+    const m = c[LANG] || c.tr; const open = isOpen(c.id); const p = pr[c.id];
+    let st = '';
+    try { const sv = JSON.parse(localStorage.getItem(c.id === 1 ? 'sonkare.save.v1' : `sonkare.save.c${c.id}`) || 'null'); if (sv?.started && !p) st = t('Devam ediyor'); } catch (e) { /* yok */ }
+    return `<button class="chap-c ${open ? '' : 'locked'} ${p ? 'done' : ''} ${c.id === CASE_ID ? 'cur' : ''}" data-id="${c.id}" ${open ? '' : 'aria-disabled="true"'}>
+      <span class="n">${String(c.id).padStart(2, '0')}</span><span class="tt"><b>${open ? m.title : '• • •'}</b><small>${open ? m.place : t('Önceki bölümü çöz')}</small></span>
+      <span class="st">${p ? `<i>${p.rank}</i>` : open ? (st ? `<em>${st}</em>` : '') : IC.lock}</span></button>`;
+  }).join('')}</div>`).join('');
+  const sh = openSheet({ title: t('Bölümler'), body, wide: true, buttons: [{ label: t('Kapat'), kind: 'ghost' }] });
+  sh.el.querySelectorAll('.chap-c').forEach((b) => b.onclick = () => {
+    const id = +b.dataset.id;
+    if (!isOpen(id)) { sfx.error(); vibrate(60); toast(t('Bu bölüm, önceki bölüm çözülünce açılır.'), 'os', 2000); return; }
+    sfx.tap();
+    if (id === CASE_ID) { sh.close(); return; }
+    goChapter(id);
+  });
+  setTimeout(() => sh.el.querySelector('.chap-c.cur')?.scrollIntoView({ block: 'center' }), 350);
+}
+function goChapter(id) {
+  localStorage.setItem('sonkare.case', String(id));
+  sessionStorage.setItem('sonkare.auto', '1');
+  document.body.style.transition = 'opacity .4s'; document.body.style.opacity = '0';
+  setTimeout(() => location.reload(), 420);
 }
 
 // Oyun içi menü (dosyadaki dişli simgesi)
@@ -160,7 +219,7 @@ function toMenu() {
   closeApp(true); hideRecents();
   $('#case-tab').classList.add('hidden-tab');
   $('#home').innerHTML = ''; $('#lock').innerHTML = '';
-  setRain(0.14);
+  rain(0.14);
 }
 
 // ---------------- Giriş sinematiği ----------------
@@ -192,11 +251,9 @@ function buildLock() {
   const n = (ic, color, who, text, t) => `<div class="lnotif"><div class="ic" style="background:${color}">${ic}</div><div><b>${who}</b><span>${text}</span></div><small>${t}</small></div>`;
   el.innerHTML = `<div class="wall">${art('wallpaper')}</div>
     <div class="lock-layer">
-      <div class="lock-clock"><div class="t">${nowStr()}</div><div class="d">${t('Pazartesi, 23 Kasım')}</div></div>
+      <div class="lock-clock"><div class="t">${nowStr()}</div><div class="d">${CASE.date}</div></div>
       <div class="lock-notifs">
-        ${n(IC.chat, '#2BAA72', 'Kerem (3)', t('seni hâlâ seviyorum'), '23:56')}
-        ${n(IC.chat, '#2BAA72', 'Ece 💛 (2)', t('yarın konuşalım mı ❤️'), '23:52')}
-        ${n(IC.chat, '#2BAA72', t('Moda 41 Yönetim (4)'), t('Haluk Bey: Deniz Hanım merdivende yatıyor…'), '00:10')}
+        ${(CASE.lock || []).map(([who, text, tm, app]) => n(app === 'sms' ? IC.sms : app === 'mail' ? IC.mail : app === 'phone' ? IC.phone : IC.chat, app === 'sms' ? '#4E74D9' : app === 'mail' ? '#D9442F' : app === 'phone' ? '#2F6FE0' : '#2BAA72', who, text, tm)).join('')}
       </div>
       <div class="lock-hint"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="#fff" stroke-width="2"/></svg>${t('Kilidi açmak için yukarı kaydır')}</div>
     </div>
@@ -259,8 +316,8 @@ function buildLock() {
         const d = el.querySelector('.dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
         el.querySelector('.att').textContent = t('Yanlış PIN ({n})', { n: fails });
         pin = ''; setTimeout(draw, 300);
-        if (fails === 3) toast(t('Dört haneli bir tarih olabilir. Dosyadaki kurban bilgilerine bak.'), 'note', 4600);
-        if (fails === 6) toast(t('Annesinin doğum günü 14 Mart. Gün ve ay: 1403.'), 'note', 5000);
+        if (fails === 3 && CASE.pinHints?.[0]) toast(CASE.pinHints[0], 'note', 4600);
+        if (fails === 6 && CASE.pinHints?.[1]) toast(CASE.pinHints[1], 'note', 5000);
       }
     }, 180);
   });
@@ -288,7 +345,7 @@ function buildHome(animate) {
   const el = $('#home');
   el.innerHTML = `<div class="wall">${art('wallpaper')}</div>
     <div class="home-inner ${animate ? 'enter' : ''}">
-      <div class="widget"><div class="wt">${nowStr()}</div><div class="wd">${t('Pzt 23 Kasım')} · ${IC.weather} 9° ${t('Kadıköy, yağmurlu')}</div></div>
+      <div class="widget"><div class="wt">${nowStr()}</div><div class="wd">${CASE.dateShort} · ${IC.weather} ${CASE.weather?.temp || ''} ${CASE.weather?.place || ''}</div></div>
       <div class="grid">${HOME_ORDER.map(iconHTML).join('')}</div>
       <div class="dock">${DOCK_ORDER.map(iconHTML).join('')}</div>
     </div>`;
@@ -420,7 +477,7 @@ function openCase(tab) {
   if (tab) caseTab = tab;
   const el = $('#casefile');
   el.innerHTML = `<div class="shade"></div><div class="folder" role="dialog" aria-label="${t('Vaka dosyası')}">
-    <header><div class="top"><div><div class="no">${t('Dosya')} 2026/1123</div><h2>Deniz Aras</h2></div><div class="hb"><button class="x menu-b" aria-label="${t('Menü')}">${IC.gear}</button><button class="x close-b" aria-label="${t('Kapat')}">${IC.close}</button></div></div>
+    <header><div class="top"><div><div class="no">${chapterNo()} · ${t('Dosya')} ${CASE.fileNo}</div><h2>${CASE.victim.name}</h2></div><div class="hb"><button class="x menu-b" aria-label="${t('Menü')}">${IC.gear}</button><button class="x close-b" aria-label="${t('Kapat')}">${IC.close}</button></div></div>
     <div class="ftabs">${[['victim', t('Kurban')], ['suspects', t('Şüpheliler')], ['evidence', `${t('Deliller')} ${state.evidence.length}`], ['timeline', t('Zaman çizelgesi')], ['hint', t('İpucu')], ['accuse', t('Suçla')]].map(([k, l]) => `<button data-t="${k}" class="${caseTab === k ? 'on' : ''}">${l}</button>`).join('')}</div></header>
     <div class="fbody"></div></div>`;
   el.classList.add('on'); el.setAttribute('aria-hidden', 'false');
@@ -439,10 +496,10 @@ function renderCase() {
   body.scrollTop = 0;
   const v = CASE.victim;
   if (caseTab === 'victim') {
-    body.innerHTML = `<div class="victim"><div class="ph">D</div><div><b>${v.name}, ${v.age}</b><span class="muted">${v.job}</span></div></div>
-      <dl><dt>${t('Adres')}</dt><dd>${v.address}</dd><dt>${t('Bulunduğu')}</dt><dd>${v.found}</dd><dt>${t('Annesi')}</dt><dd>${v.mother}</dd></dl>
-      <h3>${t('Adli tıp ön raporu')}</h3><p>${v.coroner}</p>
-      <h3>${t('Telefon')}</h3><p>${t('Kaloriferin arkasında bulundu. Ekranı çatlak, şarjı %14. Dört haneli PIN ile kilitli.')}</p>
+    body.innerHTML = `<div class="victim"><div class="ph">${v.name[0]}</div><div><b>${v.name}${v.age ? ', ' + v.age : ''}</b><span class="muted">${v.job}</span></div></div>
+      <dl>${(v.facts || []).map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
+      <h3>${v.reportTitle || t('Adli tıp ön raporu')}</h3><p>${v.coroner}</p>
+      <h3>${t('Telefon')}</h3><p>${CASE.phone}</p>
       <h3>${t('Nasıl oynanır')}</h3><p class="muted">${t('Telefonda gez. Önemli bir mesajın, fotoğrafın ya da kaydın yanındaki işaret simgesine dokununca dosyaya eklenir. Yeterli delil toplayınca Suçla sekmesinden savcıya sun.')}</p>`;
   } else if (caseTab === 'suspects') {
     body.innerHTML = CASE.suspects.map((s) => {
@@ -454,11 +511,10 @@ function renderCase() {
       ? state.evidence.slice().reverse().map((id) => { const e = EVIDENCE[id]; return `<div class="evcard"><div class="tm">${e.time}</div><div><b>${e.title}</b><div class="nt">${e.note}</div><div class="src">${e.app}</div></div></div>`; }).join('')
       : `<p class="muted">${t('Henüz delil yok. Telefonda önemli bir şey bulduğunda yanındaki işaret simgesine dokun.')}</p>`;
   } else if (caseTab === 'timeline') {
-    const MO = { Eyl: 9, Eki: 10, Kas: 11, Sep: 9, Oct: 10, Nov: 11 };
-    const ord = (t) => { const m = t.match(/(\d+) (\S+) (\d+):(\d+)/); if (!m) return 0; let d = +m[1]; const h = +m[3]; if (m[1] === '23' && h < 5) d = 22.9; return (MO[m[2]] || 0) * 1e6 + d * 1e4 + (h < 5 && d === 22.9 ? 2400 + h * 100 : h * 100) + +m[4]; };
+    const MO = { Oca: 1, Şub: 2, Mar: 3, Nis: 4, May: 5, Haz: 6, Tem: 7, Ağu: 8, Eyl: 9, Eki: 10, Kas: 11, Ara: 12, Jan: 1, Feb: 2, Apr: 4, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+    const ord = (x) => { const m = String(x).match(/(\d+) (\S+?)\.? (\d+):(\d+)/); if (!m) return 0; return (MO[m[2]] || 0) * 1e6 + +m[1] * 1e4 + +m[3] * 100 + +m[4]; };
     const items = state.evidence.filter((id) => EVIDENCE[id].time !== '—').map((id) => ({ t: EVIDENCE[id].time, l: EVIDENCE[id].title, k: EVIDENCE[id].key }));
-    items.push({ t: t('22 Kas 23:30'), l: t('Adli tıp: ölüm saati 23:30 – 00:15'), k: true, fixed: true });
-    items.push({ t: t('23 Kas 00:10'), l: t('Haluk Sezer cesedi buluyor'), fixed: true });
+    TIMELINE.forEach(([tm, l, k]) => items.push({ t: tm, l, k, fixed: true }));
     items.sort((a, b) => ord(a.t) - ord(b.t));
     body.innerHTML = `<div class="tl">${items.map((x) => `<div class="it ${x.k ? 'k' : ''}"><div class="tm">${x.t}</div>${x.fixed ? `<span class="lk">${x.l}</span>` : x.l}</div>`).join('')}</div>
       ${state.evidence.length < 3 ? `<p class="muted">${t('Delil ekledikçe burası dolacak.')}</p>` : ''}`;
@@ -480,7 +536,7 @@ function renderAccuse(body) {
   }
   const ch = (group, list, sel) => `<div class="choices">${list.map((o) => `<button class="choice ${sel === o.id ? 'on' : ''}" data-g="${group}" data-id="${o.id}"><span class="box"></span>${o.label}</button>`).join('')}</div>`;
   body.innerHTML = `<p class="muted">${t('Şüpheliyi sorguya alacaksın. Onun ifadesindeki her yalanı bir delille çürütmen gerekecek. Üç yanlış delilde savcı sorguyu bitirir.')}</p>
-    <h3>${t("Deniz'in ölümünden kim sorumlu?")}</h3>${ch('who', ACCUSE.who, accuse.who)}
+    <h3>${CASE.question}</h3>${ch('who', ACCUSE.who, accuse.who)}
     <h3>${t('Sebep')}</h3>${ch('why', ACCUSE.why, accuse.why)}
     <button class="fbtn" id="do-accuse" ${accuse.who && accuse.why ? '' : 'disabled'}>${accuse.who === 'accident' ? t('Dosyayı kapat') : t('Sorguya al')}</button>`;
   body.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
@@ -504,13 +560,15 @@ function interrogate() {
   let i = 0, strikes = 0, sel = null, msg = '';
   const MAX = 3;
   el.classList.add('on'); el.scrollTop = 0;
-  setRain(0.02);
+  rain(0.02);
+  const sus = CASE.suspects.find((x) => x.id === ACCUSE.answer.who);
+  const mug = (cls = '') => `<div class="suspect"><div class="mug ${cls}" style="background:${sus.color}">${sus.name[0]}</div><div><b>${sus.name}</b><small>${t('Şüpheli')}</small></div></div>`;
   const draw = (fresh = true) => {
     const c = claims[i];
     el.innerHTML = `<div class="interro">
-      <header><div><small>${t('Sorgu odası · Kadıköy Emniyet · 09:10')}</small><b>${t('İfade')} ${i + 1}/${claims.length}</b></div>
+      <header><div><small>${(CASE.room || t('Sorgu odası · 09:10'))}</small><b>${t('İfade')} ${i + 1}/${claims.length}</b></div>
         <div class="pat" aria-label="${t('Savcının sabrı')}">${Array.from({ length: MAX }, (_, k) => `<i class="${k < MAX - strikes ? 'on' : ''}"></i>`).join('')}<span>${t('Savcının sabrı')}</span></div></header>
-      <div class="suspect"><div class="mug">E</div><div><b>Ece Tunç</b><small>${t('Şüpheli')}</small></div></div>
+      ${mug()}
       <blockquote class="claim ${fresh ? 'type' : ''}">“${c.text}”</blockquote>
       <div class="ask">${t('Bu ifadeyi hangi delil çürütüyor?')}</div>${msg ? `<div class="pros">${msg}</div>` : ''}
       <div class="evpick">${state.evidence.map((id) => `<button class="pk ${sel === id ? 'on' : ''}" data-id="${id}"><b>${EVIDENCE[id].title}</b><small>${EVIDENCE[id].app} · ${EVIDENCE[id].time}</small></button>`).join('')}</div>
@@ -518,7 +576,7 @@ function interrogate() {
     </div>`;
     if (fresh) { sfx.notif(); }
     el.querySelectorAll('.pk').forEach((b) => b.onclick = () => { sel = sel === b.dataset.id ? null : b.dataset.id; sfx.key(); vibrate(8); const st = el.scrollTop; draw(false); el.scrollTop = st; });
-    el.querySelector('[data-a=quit]').onclick = () => { sfx.tap(); confirmSheet(t('Geri çekil'), t('Sorgu biter ve Ece serbest kalır. Telefona dönüp daha fazla delil arayabilirsin.'), t('Geri çekil'), () => showEnding('weak', strikes)); };
+    el.querySelector('[data-a=quit]').onclick = () => { sfx.tap(); confirmSheet(t('Geri çekil'), t('Sorgu biter ve {name} serbest kalır. Telefona dönüp daha fazla delil arayabilirsin.', { name: sus.name }), t('Geri çekil'), () => showEnding('weak', strikes)); };
     el.querySelector('[data-a=present]').onclick = present;
   };
   const present = () => {
@@ -528,8 +586,8 @@ function interrogate() {
       sfx.evidence(); vibrate([30, 60, 80]);
       box.insertAdjacentHTML('beforeend', `<div class="objection"><span>${t('ÇELİŞKİ')}</span></div>`);
       setTimeout(() => {
-        el.innerHTML = `<div class="interro"><header><div><small>${t('Sorgu odası · Kadıköy Emniyet · 09:10')}</small><b>${t('İfade')} ${i + 1}/${claims.length}</b></div></header>
-          <div class="suspect"><div class="mug shaken">E</div><div><b>Ece Tunç</b><small>${t('Şüpheli')}</small></div></div>
+        el.innerHTML = `<div class="interro"><header><div><small>${(CASE.room || t('Sorgu odası · 09:10'))}</small><b>${t('İfade')} ${i + 1}/${claims.length}</b></div></header>
+          ${mug('shaken')}
           <blockquote class="claim struck">“${c.text}”</blockquote>
           <div class="shown">${IC.bookmarkF}<span>${EVIDENCE[sel].title}</span></div>
           <blockquote class="claim reply type">“${c.reply}”</blockquote>
@@ -540,7 +598,7 @@ function interrogate() {
     } else {
       strikes++; sfx.error(); vibrate(160);
       box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
-      const lines = [t('Savcı: "Bu, söylediğini çürütmüyor. Başka bir şeyin var mı?"'), t('Ece\'nin avukatı gülümsüyor: "Müvekkilim bununla ne alakası olduğunu soruyor."'), t('Savcı dosyayı kapatıyor: "Yeter. Elimizde bir şey yok."')];
+      const lines = [t('Savcı: "Bu, söylediğini çürütmüyor. Başka bir şeyin var mı?"'), t('Avukat gülümsüyor: "Müvekkilim bununla ne alakası olduğunu soruyor."'), t('Savcı dosyayı kapatıyor: "Yeter. Elimizde bir şey yok."')];
       msg = lines[Math.min(strikes, MAX) - 1];
       if (strikes >= MAX) { setTimeout(() => showEnding('weak', strikes), 1600); return; }
       sel = null; setTimeout(() => { const st = el.scrollTop; draw(false); el.scrollTop = st; }, 500);
@@ -561,52 +619,49 @@ function rank(strikes) {
 function showEnding(kind, strikes = 0) {
   stopLive();
   const el = $('#ending');
+  const sus = CASE.suspects.find((x) => x.id === ACCUSE.answer.who);
   let verdict, cls, title, paras, showArt = false;
   if (kind === 'ok') {
-    verdict = t('Dava çözüldü'); cls = 'ok'; showArt = true;
-    title = t('Ece Tunç sabah 09:40\'ta tutuklandı.');
-    paras = [
-      t('Son sorudan sonra uzun süre konuşmadı. Sonra anlattı.'),
-      t('Deniz\'i ikna etmeye gitmişti. Deniz\'in konuşmayı kaydettiğini fark edince telefonu almaya çalıştı, bileklerinden tuttu. Boğuşurken Deniz merdivenden düştü.'),
-      t('Haluk Bey kapısını açtığında Ece karanlıkta telefonu arıyordu. Bulamadı; telefon kaloriferin arkasına kaymıştı. Koşarak indi. Eve gidince "uyumuşum" diye yazdı, konum paylaşımını kapattı, mesajlarını sildi, ham dosyayı buluttan silmeye çalıştı.'),
-      t('Jüri ödülü geri aldı. "Galata\'da Martı" bir ay sonra Erkmen Galeri\'de, Deniz Aras adıyla sergilendi.'),
-    ];
+    verdict = t('Dava çözüldü'); cls = 'ok'; showArt = !!ENDING.art;
+    title = ENDING.title;
+    paras = ENDING.paras;
   } else if (kind === 'weak' || kind === 'motive') {
     verdict = t('Yetersiz delil'); cls = 'mid';
     title = t('Doğru kişi, ama savcı ikna olmadı.');
     paras = [
-      kind === 'motive' ? t('Ece\'den şüphelenmekte haklıydın, ama sebebi yanlış kurdun. Avukatı bunu hemen kullandı.') : t('Ece\'nin ifadesindeki yalanları çürütemedin. Avukatı onu bir saat içinde çıkardı.'),
-      t('Ece serbest bırakıldı. Telefona dönüp onu olay yerine bağlayan delilleri bulabilirsin.'),
+      kind === 'motive' ? ENDING.motive : ENDING.weak,
+      t('{name} serbest bırakıldı. Telefona dönüp onu olaya bağlayan delilleri bulabilirsin.', { name: sus.name }),
     ];
   } else {
     verdict = t('Yanlış sonuç'); cls = 'bad';
-    const wrong = {
-      kerem: t('Kerem gözaltına alındı. Ama Beşiktaş\'taki kameralar onu 23:00\'ten sonra karşı yakada gösteriyordu. İki gün sonra serbest bırakıldı.'),
-      haluk: t('Haluk Bey huysuz bir komşuydu ama düşme sesini duyup kapısını açan da oydu. Merdivenden koşarak inen birini gördüğünü anlattı.'),
-      murat: t('Murat Erkmen o gece bir sergi açılışındaydı. Üstelik Deniz\'e yardım etmeye çalışan tek kişiydi.'),
-      accident: t('Dosya kaza olarak kapandı. Deniz\'in fotoğrafı başka birinin adıyla sergilenmeye devam etti.'),
-    };
     title = accuse.who === 'accident' ? t('Dosya kapandı.') : t('Yanlış kişi.');
-    paras = [wrong[accuse.who] || '', t('Telefona dönüp saatleri yeniden karşılaştırabilirsin.')];
+    paras = [ENDING.wrong?.[accuse.who] || '', t('Telefona dönüp saatleri yeniden karşılaştırabilirsin.')];
   }
   const total = Object.keys(EVIDENCE).length, keys = Object.keys(EVIDENCE).filter((k) => EVIDENCE[k].key).length, keyFound = state.evidence.filter((k) => EVIDENCE[k].key).length;
   const r = kind === 'ok' ? rank(strikes) : null;
   const mins = Math.max(1, Math.round((state.play || 0) / 60));
-  if (r) { const best = +localStorage.getItem('sonkare.best') || 0; if (r.score > best) localStorage.setItem('sonkare.best', r.score); }
-  el.innerHTML = `<div class="end-inner"><div class="verdict ${cls}">${verdict}</div><h2>${title}</h2>
-    ${showArt ? `<div class="end-art" style="animation-delay:.7s">${art('gull')}<div class="credit">${t("Galata'da Martı · Fotoğraf: Deniz Aras")}</div></div>` : ''}
+  const next = CASES.find((c) => c.id === CASE_ID + 1);
+  if (r) {
+    const pr = progress(); const old = pr[CASE_ID];
+    if (!old || r.score > old.score) { pr[CASE_ID] = { score: r.score, rank: r.title }; localStorage.setItem(PROG_KEY, JSON.stringify(pr)); }
+  }
+  el.innerHTML = `<div class="end-inner"><div class="verdict ${cls}">${chapterNo()} · ${verdict}</div><h2>${title}</h2>
+    ${showArt ? `<div class="end-art" style="animation-delay:.7s">${art(ENDING.art)}${ENDING.credit ? `<div class="credit">${ENDING.credit}</div>` : ''}</div>` : ''}
     ${paras.map((p, i) => `<p style="animation-delay:${0.9 + i * 0.4}s">${p}</p>`).join('')}
     ${r ? `<div class="rank" style="animation-delay:${1.1 + paras.length * 0.4}s"><small>${t('Rütben')}</small><b>${r.title}</b><span>${r.score} / 100</span></div>` : ''}
     <div class="score" style="animation-delay:${1.2 + paras.length * 0.4}s"><span>${t('Bulunan delil')}</span><b>${state.evidence.length} / ${total}</b><span>${t('Kilit delil')}</span><b>${keyFound} / ${keys}</b>${kind === 'ok' ? `<span>${t('Yanlış delil')}</span><b>${strikes}</b>` : ''}<span>${t('Kullanılan ipucu')}</span><b>${state.hint}</b><span>${t('Süre')}</span><b>${t('{n} dk', { n: mins })}</b></div>
-    ${cls === 'ok' ? `<button class="tbtn" data-a="title">${t('Ana menü')}</button>` : `<button class="tbtn" data-a="retry">${t('Telefona dön')}</button>`}
+    ${cls === 'ok' ? `${next ? `<button class="tbtn" data-a="next">${t('Sonraki bölüm')} <small>${(next[LANG] || next.tr).title}</small></button>` : `<p class="fin">${t('Bütün dosyaları kapattın. Teşekkürler, Komiser.')}</p>`}<button class="tbtn alt" data-a="title">${t('Ana menü')}</button>` : `<button class="tbtn" data-a="retry">${t('Telefona dön')}</button>`}
   </div>`;
   el.classList.add('on'); el.scrollTop = 0;
-  if (cls === 'ok') { state.solved = true; save(); sfx.unlock(); stopRain(); } else { sfx.thud(); setRain(0.05); }
-  el.querySelector('[data-a]').onclick = (e) => {
-    sfx.tap(); el.classList.remove('on');
+  if (cls === 'ok') { state.solved = true; save(); sfx.unlock(); stopRain(); } else { sfx.thud(); rain(0.05); }
+  el.querySelectorAll('[data-a]').forEach((b) => b.onclick = (e) => {
+    sfx.tap();
+    const a = e.currentTarget.dataset.a;
+    if (a === 'next') { goChapter(next.id); return; }
+    el.classList.remove('on');
     accuse = { who: null, why: null };
-    if (e.currentTarget.dataset.a === 'title') { toMenu(); showTitle(); } else startLive();
-  };
+    if (a === 'title') { toMenu(); showTitle(); } else startLive();
+  });
 }
 
 // ---------------- Başlat ----------------
@@ -619,4 +674,8 @@ if (LANG === 'en') document.querySelectorAll('#navbar [data-nav]').forEach((b) =
 updateCount();
 $('#case-tab').classList.add('hidden-tab');
 try { window.Capacitor?.Plugins?.StatusBar?.hide(); } catch (e) { /* tarayıcı */ }
-showTitle();
+if (sessionStorage.getItem('sonkare.auto')) {
+  sessionStorage.removeItem('sonkare.auto');
+  initAudio();
+  if (state.started) { startRain(); rain(0.05); enterPhone(); } else { reset(); state.started = true; save(); (CASE_ID === 1 && settings.intro ? playIntro : briefing)(); }
+} else showTitle();

@@ -1,6 +1,22 @@
 // "Son Kare": vaka verisi. Oyundaki bütün metinler burada.
 
+export const META = { title: 'Son Kare', place: 'Moda, İstanbul', season: 1 };
+
 export const CASE = {
+  id: 1,
+  fileNo: '2026/1123',
+  owner: 'Deniz Aras',
+  tagline: "Deniz Aras merdivenden düşüp öldü. Herkes kaza diyor. Telefonu sende.",
+  phone: "Kaloriferin arkasında bulundu. Ekranı çatlak, şarjı %14. Dört haneli PIN ile kilitli.",
+  pinHints: ["Dört haneli bir tarih olabilir. Dosyadaki kurban bilgilerine bak.", "Annesinin doğum günü 14 Mart. Gün ve ay: 1403."],
+  date: "Pazartesi, 23 Kasım", dateShort: "Pzt 23 Kasım", clock: '02:14', battery: 14,
+  rain: true, wifi: 'Moda41_5G', device: 'Nova 8',
+  weather: { temp: '9°', place: "Kadıköy, yağmurlu", city: "Kadıköy", now: "Yağmurlu · Hissedilen 6°", desc: "Gece boyunca sağanak, sabaha doğru azalıyor", note: "Dün 23:00 — 23:59: kuvvetli yağış. 22:30'dan itibaren şemsiyesiz dışarı çıkmak mümkün değildi." },
+  map: { street: 'Moda Cd.', water: "Kalamış Koyu" },
+  lock: [['Kerem (3)', "seni hâlâ seviyorum", '23:56'], ['Ece 💛 (2)', "yarın konuşalım mı ❤️", '23:52'], ["Moda 41 Yönetim (4)", "Haluk Bey: Deniz Hanım merdivende yatıyor…", '00:10']],
+  briefing: ["23 Kasım, 02:04. Moda Caddesi 41. Gece yarısından beri yağmur yağıyor.", "Deniz Aras, 28 yaşında, fotoğrafçı. Üçüncü kat sahanlığında ölü bulundu. Alt kattaki komşu düşme sesi duymuş.", "Herkes kaza diyor. Ama telefonu kaloriferin arkasında, kilitli bulundu."],
+  radio: "Telefonu açmışsın, güzel. Savcı sabah sekizde dosyayı kaza diye kapatacak. Ne bulursan dosyaya ekle.",
+  question: "Deniz'in ölümünden kim sorumlu?",
   title: 'Son Kare',
   victim: {
     name: 'Deniz Aras',
@@ -9,6 +25,7 @@ export const CASE = {
     address: 'Moda Cad. No:41 D:6, Kadıköy',
     found: '23 Kasım 00:10, üçüncü kat sahanlığı',
     coroner: 'Ölüm saati 23:30 ile 00:15 arası. Kafa travması, düşmeyle uyumlu. İki bileğinde de yeni morluklar var; biri sıkıca tutmuş gibi.',
+    facts: [["Adres", 'Moda Cad. No:41 D:6, Kadıköy'], ["Bulunduğu", "23 Kasım 00:10, üçüncü kat sahanlığı"], ["Annesi", "Nesrin Aras, doğum tarihi 14.03.1971"]],
     mother: 'Nesrin Aras, doğum tarihi 14.03.1971',
     pin: '1403',
   },
@@ -305,8 +322,8 @@ export const NOTIF_HISTORY = [
   { app: 'Sohbet', who: 'Kerem', text: 'seni hâlâ seviyorum', time: '23:56' },
   { app: 'Sohbet', who: 'Ece 💛', text: 'uyumuşum ya şimdi gördüm', time: '23:52' },
   { app: 'Sohbet', who: 'Moda 41 Yönetim', text: 'Haluk Bey: Merdivende bir şey düştü…', time: '23:42' },
-  { app: 'Sohbet', who: 'Ece 💛', text: 'yedek anahtar hâlâ bende. açmazsan kendim açarım', time: '23:26', key: true },
-  { app: 'Sohbet', who: 'Ece 💛', text: 'geliyorum, 10 dakikaya oradayım. sakın bir şey paylaşma', time: '23:24', key: true },
+  { app: 'Sohbet', who: 'Ece 💛', text: 'yedek anahtar hâlâ bende. açmazsan kendim açarım', time: '23:26', key: true, ev: 'deleted_msgs' },
+  { app: 'Sohbet', who: 'Ece 💛', text: 'geliyorum, 10 dakikaya oradayım. sakın bir şey paylaşma', time: '23:24', key: true, ev: 'deleted_msgs' },
   { app: 'Kare', who: 'ecetunc', text: 'bir hikâye paylaştı', time: '23:10' },
   { app: 'E-posta', who: 'Murat Erkmen', text: 'Re: Galata\'da Martı', time: '22:05' },
   { app: 'Sohbet', who: 'Kerem', text: 'bu iş böyle bitmez deniz', time: '21:14' },
@@ -335,3 +352,50 @@ export const ACCUSE = {
     { text: 'Merdivende ne olduysa ben orada değildim. Deniz düşmüş. Kaza.', ok: ['voice'], reply: '...Bırak dedi. Ben sadece telefonu istiyordum. İtmedim. Yemin ederim itmedim.' },
   ],
 };
+
+export const CONTACTS = [["Annem", '#C25B5B'], ['Ece 💛', '#D9A21B'], ["Haluk Bey (alt kat)", '#7E8A74'], ['Kerem', '#5B7CC9'], ['Murat Erkmen', '#9B5D8C']];
+
+export const VOICE_OTHERS = [["Ders notu — ışık ölçümü", "14 Kas 2026 · 10:12", 245], ["Kayıt 003", "30 Eki 2026 · 18:40", 18]];
+
+// İki delil birlikte dosyadayken çıkan kısa not
+export const PAIRS = [
+  [['umbrella_photo', 'umbrella_post'], "Bulanık fotoğraftaki şemsiye Ece'nin şemsiyesi."],
+  [['raw_original', 'contest_win'], "Ödül alan fotoğrafın ham dosyası Deniz'de. Fotoğrafı Deniz çekmiş."],
+  [['ece_story', 'location'], "Ece evde olduğunu söylüyor ama konumu 23:36'da Deniz'in binasında."],
+  [['kerem_story', 'kerem_left'], "Kerem 22:52'de gitmiş, 23:34'te Beşiktaş'ta. Ölüm saatinde orada değil."],
+  [['deleted_msgs', 'spare_key'], "Ece'de yedek anahtar varmış, geleceğini de yazmış."],
+];
+
+// Zaman çizelgesinde her zaman görünen olaylar: [zaman, metin, kilit mi]
+export const TIMELINE = [["22 Kas 23:30", "Adli tıp: ölüm saati 23:30 – 00:15", true], ["23 Kas 00:10", "Haluk Sezer cesedi buluyor", false]];
+
+// Uygulamalarda ilk kez görülünce çıkan notlar
+export const TIPS = {
+  p_blur: "23:38, ölümden birkaç dakika önce. Çift dokunarak yakınlaştırabilirsin.",
+  p_gull: "Bu fotoğrafı başka bir yerde de gördün. Bilgi'ye bak.",
+  voice: "Kayıt 23:41'de, ölümden hemen önce başlamış. Bir satıra dokunarak o ana atlayabilirsin.",
+  notif: "23:24 ve 23:26: Sohbet'te silinen iki mesaj bunlar.",
+  cloud: "23:57 ve 23:58. Ece o saatte \"uyuyordu\".",
+};
+
+export const ENDING = {
+  title: "Ece Tunç sabah 09:40'ta tutuklandı.",
+  paras: [
+    "Son sorudan sonra uzun süre konuşmadı. Sonra anlattı.",
+    "Deniz'i ikna etmeye gitmişti. Deniz'in konuşmayı kaydettiğini fark edince telefonu almaya çalıştı, bileklerinden tuttu. Boğuşurken Deniz merdivenden düştü.",
+    "Haluk Bey kapısını açtığında Ece karanlıkta telefonu arıyordu. Bulamadı; telefon kaloriferin arkasına kaymıştı. Koşarak indi. Eve gidince \"uyumuşum\" diye yazdı, konum paylaşımını kapattı, mesajlarını sildi, ham dosyayı buluttan silmeye çalıştı.",
+    "Jüri ödülü geri aldı. \"Galata'da Martı\" bir ay sonra Erkmen Galeri'de, Deniz Aras adıyla sergilendi.",
+  ],
+  art: 'gull', credit: "Galata'da Martı · Fotoğraf: Deniz Aras",
+  motive: "Ece'den şüphelenmekte haklıydın, ama sebebi yanlış kurdun. Avukatı bunu hemen kullandı.",
+  weak: "Ece'nin ifadesindeki yalanları çürütemedin. Avukatı onu bir saat içinde çıkardı.",
+  wrong: {
+    kerem: "Kerem gözaltına alındı. Ama Beşiktaş'taki kameralar onu 23:00'ten sonra karşı yakada gösteriyordu. İki gün sonra serbest bırakıldı.",
+    haluk: "Haluk Bey huysuz bir komşuydu ama düşme sesini duyup kapısını açan da oydu. Merdivenden koşarak inen birini gördüğünü anlattı.",
+    murat: "Murat Erkmen o gece bir sergi açılışındaydı. Üstelik Deniz'e yardım etmeye çalışan tek kişiydi.",
+    accident: "Dosya kaza olarak kapandı. Deniz'in fotoğrafı başka birinin adıyla sergilenmeye devam etti.",
+  },
+};
+
+// Bölüm 1'in canlı olayları live.js içinde özel olarak yazıldı.
+export const LIVE = [];

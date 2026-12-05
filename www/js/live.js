@@ -1,6 +1,6 @@
 // Canlı olaylar: soruşturma sürerken telefona mesaj, arama ve bildirim gelir;
 // amir telsizden konuşur. Her olay bir kez tetiklenir ve kayda yazılır.
-import { CHATS, EVIDENCE } from './data.js';
+import { CASE, CHATS, EVIDENCE, CASE_ID, LIVE } from './data.js';
 import { t, settings, LANG } from './settings.js';
 import { IC } from './icons.js';
 import { sfx, vibrate, loadTrack, playTrack, setRain } from './audio.js';
@@ -76,7 +76,7 @@ export function headsUp({ app, icon, color, title, text, onTap }) {
 // ---- telsiz ----
 function radio(text) {
   sfx.radio();
-  toast(text, 'radio', 5200, t('Telsiz · Komiser Aylin'));
+  toast(text, 'radio', 5200, CASE.radioFrom || t('Telsiz · Komiser Aylin'));
 }
 
 // ---- gelen arama ----
@@ -118,7 +118,7 @@ function incomingCall(name, color, clip, after) {
 }
 
 // ---- senaryo ----
-const EVENTS = [
+const EVENTS_C1 = [
   { id: 'radio1', when: () => elapsed > 10, run: () => radio(t('Telefonu açmışsın, güzel. Savcı sabah sekizde dosyayı kaza diye kapatacak. Ne bulursan dosyaya ekle.')) },
   { id: 'news', when: () => elapsed > 45, run: () => headsUp({ icon: IC.bell, color: '#C0392B', title: t('Haberler'), text: t('Moda\'da 28 yaşındaki fotoğrafçı apartman merdiveninde ölü bulundu. Polis kaza ihtimali üzerinde duruyor.') }) },
   { id: 'ece1', when: () => elapsed > 80 || (elapsed > 40 && state.evidence.length >= 3), run: () => sendSeq('ece', [t('deniz'), t('polis aradı az önce. haluk bey bulmuş seni'), t('keşke dün gece gelseydim 😭')], () => {
@@ -149,6 +149,25 @@ const EVENTS = [
   { id: 'cloud_hint', when: () => elapsed > 300 && !state.cloud && state.seen.sms, run: () => headsUp({ app: 'cloud', title: 'Bulut Foto', text: t('Yeni cihazdan giriş denemesi. Doğrulama kodunu gir.'), onTap: () => openApp('cloud', null) }) },
   { id: 'radio_alibi', when: () => hasEv('kerem_left') && hasEv('kerem_story'), run: () => radio(t('Kerem\'in mazereti sağlam görünüyor. Başka birine bak.')) },
 ];
+
+// Diğer bölümler: olaylar veriden gelir.
+// { id, after: sn, ev: 'delil', count: n, read: 'sohbetId', kind: 'msg'|'radio'|'news', chat, texts, title, text }
+const GENERIC = [
+  { id: 'radio_key', when: () => state.evidence.some((id) => EVIDENCE[id]?.key), run: () => radio(t('Bu önemli. Kaza olsaydı bunun açıklaması olmazdı. Devam et.')) },
+  { id: 'radio_5', when: () => state.evidence.length >= 5, run: () => radio(t('Savcıya götürecek kadar şeyin var. Hazır olduğunda dosyadan Suçla\'ya geç. Tek şansın olacak.')) },
+];
+function fromData(e) {
+  return {
+    id: e.id,
+    when: () => (e.after == null || elapsed > e.after) && (!e.ev || hasEv(e.ev)) && (!e.count || state.evidence.length >= e.count) && (!e.read || state.seen['chat_' + e.read]) && (!e.afterEvent || (fired(e.afterEvent) && since(e.afterEvent) > (e.delay || 20))),
+    run: () => {
+      if (e.kind === 'radio') radio(e.text);
+      else if (e.kind === 'news') headsUp({ icon: IC.bell, color: '#C0392B', title: e.title || t('Haberler'), text: e.text });
+      else if (e.kind === 'msg' && CHATS.some((c) => c.id === e.chat)) sendSeq(e.chat, e.texts || [e.text]);
+    },
+  };
+}
+const EVENTS = CASE_ID === 1 ? EVENTS_C1 : [...LIVE.map(fromData), ...GENERIC];
 
 function tick() {
   if (document.hidden) return;

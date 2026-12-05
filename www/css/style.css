@@ -779,3 +779,34 @@ body.in-call #case-tab { opacity: 0; pointer-events: none; }
 .end-inner .rank small { display: block; color: #A8B1BA; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
 .end-inner .rank b { display: block; font-size: 26px; font-weight: 500; color: var(--amber); margin: 4px 0 2px; }
 .end-inner .rank span { color: #8A939C; font-size: 13px; }
+
+/* ---- Bölümler ---- */
+.title-inner p .chap { display: inline-block; color: var(--amber); font-weight: 500; margin-bottom: 4px; }
+.sheet .sea { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #8A939C; font-weight: 500; }
+.sheet .sea:first-child { margin-top: 0; }
+.chaps { display: grid; gap: 6px; }
+.chap-c { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; background: #161B21; border: 1px solid #222930; color: #E6E9EC; }
+.chap-c .n { font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 300; color: #8A939C; width: 28px; }
+.chap-c .tt { flex: 1; min-width: 0; }
+.chap-c .tt b { display: block; font-weight: 500; font-size: 15px; }
+.chap-c .tt small { color: #7E8790; font-size: 12px; }
+.chap-c .st { font-size: 12px; color: #8A939C; text-align: right; }
+.chap-c .st i { font-style: normal; color: var(--amber); }
+.chap-c .st em { font-style: normal; color: #6FC3E8; }
+.chap-c .st svg { width: 18px; height: 18px; opacity: .6; }
+.chap-c.done .n { color: #6CC08B; }
+.chap-c.cur { border-color: var(--amber); }
+.chap-c.locked { opacity: .45; }
+/* ---- Brifing ---- */
+.brief { position: absolute; inset: 0; padding: calc(70px + var(--sat)) 28px calc(40px + var(--sab)); background: radial-gradient(120% 80% at 50% 0%, #1A2230, #07090C); color: #E6E9EC; display: flex; flex-direction: column; overflow-y: auto; }
+.brief .b-no { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); animation: up .7s .1s var(--ease-out) both; }
+.brief h1 { font-size: 34px; font-weight: 400; margin: 10px 0 4px; animation: up .7s .2s var(--ease-out) both; }
+.brief .b-place { color: #8A939C; font-size: 14px; margin-bottom: 26px; animation: up .7s .3s var(--ease-out) both; }
+.brief .b-lines p { font-size: 16px; line-height: 1.6; color: #C2C9D0; margin: 0 0 12px; animation: up .8s var(--ease-out) both; }
+.brief .b-radio { margin: 14px 0 26px; padding: 12px 14px; border-left: 3px solid #6CC08B; background: rgba(108,192,139,.07); border-radius: 4px 12px 12px 4px; font-size: 14px; line-height: 1.5; animation: up .8s var(--ease-out) both; }
+.brief .b-radio span { display: block; font-size: 12px; color: #6CC08B; margin-bottom: 4px; }
+.brief .tbtn { margin-top: auto; animation: up .8s var(--ease-out) both; }
+.brief .tbtn svg { width: 20px; height: 20px; }
+.end-inner .tbtn + .tbtn { margin-top: 10px; }
+.end-inner .tbtn.alt { width: 100%; }
+.end-inner .fin { color: var(--amber); }

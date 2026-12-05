@@ -1,6 +1,22 @@
 // "Son Kare" (The Last Frame): case data. All in-game text lives here.
 
+export const META = { title: 'The Last Frame', place: 'Moda, Istanbul', season: 1 };
+
 export const CASE = {
+  id: 1,
+  fileNo: '2026/1123',
+  owner: 'Deniz Aras',
+  tagline: "Deniz Aras fell down the stairs and died. Everyone says it was an accident. You have the phone.",
+  phone: "Found behind the radiator. Cracked screen, 14% battery. Locked with a four-digit PIN.",
+  pinHints: ["It could be a four-digit date. Check the victim's details in the file.", "Her mother's birthday is 14 March. Day and month: 1403."],
+  date: "Monday, 23 November", dateShort: "Mon 23 Nov", clock: '02:14', battery: 14,
+  rain: true, wifi: 'Moda41_5G', device: 'Nova 8',
+  weather: { temp: '9°', place: "Kadıköy, rain", city: "Kadıköy", now: "Rain · Feels like 6°", desc: "Heavy rain overnight, easing by morning", note: "Yesterday 23:00 — 23:59: heavy rain. From 22:30 on, going out without an umbrella wasn't an option." },
+  map: { street: 'Moda Cd.', water: "Kalamış Bay" },
+  lock: [['Kerem (3)', "i still love you", '23:56'], ['Ece 💛 (2)', "talk tomorrow? ❤️", '23:52'], ["Moda 41 Residents (4)", "Haluk Bey: Ms. Deniz is lying on the stairs…", '00:10']],
+  briefing: ["23 November, 02:04. 41 Moda Street. It has been raining since midnight.", "Deniz Aras, 28, photographer. Found dead on the third-floor landing. The downstairs neighbour heard a fall.", "Everyone says it was an accident. But her phone was found behind the radiator, locked."],
+  radio: "You got the phone open, good. The prosecutor closes this as an accident at eight. Whatever you find, put it in the file.",
+  question: "Who is responsible for Deniz's death?",
   title: 'The Last Frame',
   victim: {
     name: 'Deniz Aras',
@@ -9,6 +25,7 @@ export const CASE = {
     address: 'Moda Cad. No:41 D:6, Kadıköy',
     found: '23 November 00:10, third-floor landing',
     coroner: 'Time of death between 23:30 and 00:15. Head trauma, consistent with a fall. Fresh bruises on both wrists, as if someone gripped them hard.',
+    facts: [["Address", 'Moda Cad. No:41 D:6, Kadıköy'], ["Found", "23 November 00:10, third-floor landing"], ["Mother", "Nesrin Aras, born 14.03.1971"]],
     mother: 'Nesrin Aras, born 14.03.1971',
     pin: '1403',
   },
@@ -304,8 +321,8 @@ export const NOTIF_HISTORY = [
   { app: 'Chat', who: 'Kerem', text: 'i still love you', time: '23:56' },
   { app: 'Chat', who: 'Ece 💛', text: 'was asleep lol just saw this', time: '23:52' },
   { app: 'Chat', who: 'Moda 41 Residents', text: 'Haluk Bey: Something fell on the stairs…', time: '23:42' },
-  { app: 'Chat', who: 'Ece 💛', text: 'i still have the spare key. if you dont open up ill let myself in', time: '23:26', key: true },
-  { app: 'Chat', who: 'Ece 💛', text: 'on my way, there in 10. dont you dare post anything', time: '23:24', key: true },
+  { app: 'Chat', who: 'Ece 💛', text: 'i still have the spare key. if you dont open up ill let myself in', time: '23:26', key: true, ev: 'deleted_msgs' },
+  { app: 'Chat', who: 'Ece 💛', text: 'on my way, there in 10. dont you dare post anything', time: '23:24', key: true, ev: 'deleted_msgs' },
   { app: 'Kare', who: 'ecetunc', text: 'shared a story', time: '23:10' },
   { app: 'Mail', who: 'Murat Erkmen', text: 'Re: Gull over Galata', time: '22:05' },
   { app: 'Chat', who: 'Kerem', text: 'this isn\'t over deniz', time: '21:14' },
@@ -333,3 +350,50 @@ export const ACCUSE = {
     { text: 'Whatever happened on those stairs, I wasn\'t there. Deniz fell. It was an accident.', ok: ['voice'], reply: '...She said let go. I only wanted the phone. I didn\'t push her. I swear I didn\'t push her.' },
   ],
 };
+
+export const CONTACTS = [["Mom", '#C25B5B'], ['Ece 💛', '#D9A21B'], ["Haluk Bey (downstairs)", '#7E8A74'], ['Kerem', '#5B7CC9'], ['Murat Erkmen', '#9B5D8C']];
+
+export const VOICE_OTHERS = [["Class note — light metering", "14 Nov 2026 · 10:12", 245], ["Recording 003", "30 Oct 2026 · 18:40", 18]];
+
+// İki delil birlikte dosyadayken çıkan kısa not
+export const PAIRS = [
+  [['umbrella_photo', 'umbrella_post'], "The umbrella in the blurry photo is Ece's."],
+  [['raw_original', 'contest_win'], "Deniz has the raw file of the winning photo. Deniz took it."],
+  [['ece_story', 'location'], "Ece says she was home, but at 23:36 her location is Deniz's building."],
+  [['kerem_story', 'kerem_left'], "Kerem left at 22:52 and was in Beşiktaş by 23:34. He wasn't there at the time of death."],
+  [['deleted_msgs', 'spare_key'], "Ece had a spare key, and she wrote that she was coming."],
+];
+
+// Zaman çizelgesinde her zaman görünen olaylar: [zaman, metin, kilit mi]
+export const TIMELINE = [["22 Nov 23:30", "Coroner: time of death 23:30 – 00:15", true], ["23 Nov 00:10", "Haluk Sezer finds the body", false]];
+
+// Uygulamalarda ilk kez görülünce çıkan notlar
+export const TIPS = {
+  p_blur: "23:38, minutes before the death. Double-tap to zoom.",
+  p_gull: "You've seen this photo somewhere else. Check Info.",
+  voice: "The recording started at 23:41, just before the death. Tap a line to jump to that moment.",
+  notif: "23:24 and 23:26: these are the two messages deleted in Chat.",
+  cloud: "23:57 and 23:58. Ece was \"asleep\" at that time.",
+};
+
+export const ENDING = {
+  title: "Ece Tunç was arrested at 09:40.",
+  paras: [
+    "After the last question she said nothing for a long time. Then she talked.",
+    "She had gone to talk Deniz round. When she realised Deniz was recording, she tried to grab the phone and held her by the wrists. In the struggle, Deniz fell down the stairs.",
+    "When Haluk Bey opened his door, Ece was searching for the phone in the dark. She couldn't find it; it had slid behind the radiator. She ran downstairs. At home she wrote \"was asleep\", turned off location sharing, deleted her messages and tried to delete the raw file from the cloud.",
+    "The jury withdrew the award. A month later \"Gull over Galata\" was shown at Erkmen Gallery under Deniz Aras's name.",
+  ],
+  art: 'gull', credit: "Gull over Galata · Photo: Deniz Aras",
+  motive: "You were right to suspect Ece, but you got the motive wrong. Her lawyer used that straight away.",
+  weak: "You couldn't break the lies in Ece's statement. Her lawyer had her out within the hour.",
+  wrong: {
+    kerem: "Kerem was arrested. But cameras in Beşiktaş showed him across the water after 23:00. He was released two days later.",
+    haluk: "Haluk Bey was a grumpy neighbour, but he was also the one who heard the fall and opened his door. He said he saw someone running down the stairs.",
+    murat: "Murat Erkmen was at an exhibition opening that night. And he was the only one trying to help Deniz.",
+    accident: "The case was closed as an accident. Deniz's photo kept being shown under someone else's name.",
+  },
+};
+
+// Bölüm 1'in canlı olayları live.js içinde özel olarak yazıldı.
+export const LIVE = [];
