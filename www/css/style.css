@@ -810,3 +810,17 @@ body.in-call #case-tab { opacity: 0; pointer-events: none; }
 .end-inner .tbtn + .tbtn { margin-top: 10px; }
 .end-inner .tbtn.alt { width: 100%; }
 .end-inner .fin { color: var(--amber); }
+/* ---- Desen ve kelime kilidi ---- */
+.pat-grid { position: relative; display: grid; grid-template-columns: repeat(3, 70px); gap: 34px; padding: 10px; touch-action: none; }
+.pat-grid i { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1; }
+.pat-grid i::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.75); transition: transform .15s, background .15s; }
+.pat-grid i.on::after { transform: scale(1.5); background: #fff; }
+.pat-grid .pat-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pat-grid polyline { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pat-grid.bad polyline { stroke: #E5776D; }
+.pat-grid.bad i.on::after { background: #E5776D; }
+.pat-grid.shake, .word-f.shake { animation: shake .45s; }
+.word-f { display: flex; gap: 8px; width: min(300px, 80vw); }
+.word-f input { flex: 1; min-width: 0; height: 50px; border-radius: 25px; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); color: #fff; padding: 0 18px; font-size: 18px; letter-spacing: .04em; }
+.word-f button { height: 50px; padding: 0 18px; border-radius: 25px; background: #fff; color: #111; font-weight: 500; }
+.pinpad .ghost.pat-cancel { font-size: 14px; opacity: .8; padding: 10px; }

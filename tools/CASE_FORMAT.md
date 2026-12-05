@@ -24,6 +24,16 @@ Her bölüm iki dosyadan oluşur: `www/js/cases/cNN_tr.js` (Türkçe) ve `www/js
 - Metinler doğal Türkçe olmalı; çeviri kokmamalı. İngilizce dosya da doğal İngilizce olmalı (yer adları Türkçe kalır).
 - Şiddet sahnelenmez, ima edilir. Gore yok.
 
+## Kilit türleri (her bölümde farklı!)
+
+`victim.lockType` alanı kilidin türünü seçer. `victim.pin` cevabı tutar. TR ve EN dosyalarında ikisi de aynıdır.
+
+- `'pin'` (varsayılan): 4 ya da 6 haneli rakam, ör. `pin: '0906'` veya `pin: '482913'`.
+- `'pattern'`: 3x3 desen. Noktalar soldan sağa, yukarıdan aşağı 1–9 diye numaralanır. Desen geçtiği noktaların sırasıdır, her nokta en fazla bir kez kullanılır, en az 4 nokta: ör. `pin: '14789'` bir "L" çizer. İpucu genelde ekrandaki yağ izi, kılıftaki bir şekil ya da bir alışkanlıktır ("hep baş harfini çizerdi: Z").
+- `'word'`: kelime şifre. Büyük/küçük harf ve boşluk önemsizdir; Türkçe harfler olabilir. Ör. `pin: 'mavikız'`. İki dilde aynı kelimedir; bir ad olması en iyisi.
+
+İpucu her zaman `victim.facts` içinde ya da kilit ekranı bildirimlerinde (`CASE.lock`) bulunur. Bir çıkarım gerektirmeli; düz cevap olmamalı. `pinHints[1]` neredeyse cevabı söyler.
+
 ## Dosya şablonu (bütün exportlar)
 
 ```js
@@ -53,6 +63,7 @@ export const CASE = {
     reportTitle: 'Adli tıp ön raporu',  // isteğe bağlı başlık (kayıp vakasında 'Olay yeri raporu' vb.)
     coroner: 'Adli tıp/olay yeri bulgusu. Bir çelişki tohumu içersin.',
     pin: '0906',
+    // lockType: 'pin' | 'pattern' | 'word'  (bkz. Kilit türleri)
   },
   suspects: [
     { id: 'onur', name: 'Onur Kaya', role: 'Damadın sağdıcı', note: 'İfadesi / neden şüpheli', color: '#5B7CC9' },

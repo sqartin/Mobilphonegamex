@@ -39,7 +39,11 @@ async function check(n) {
     if (!Array.isArray(C.lock) || !C.lock.length) err(p('CASE.lock boş'));
     if (!C.weather?.temp || !C.weather?.place || !C.weather?.city) err(p('CASE.weather {temp, place, city, now, desc, note}'));
     if (!/^\d\d:\d\d$/.test(C.clock || '')) err(p('CASE.clock SS:DD'));
-    if (!/^\d{4}$/.test(V.pin || '')) err(p('victim.pin 4 hane'));
+    const LT = V.lockType || 'pin';
+    if (!['pin', 'pattern', 'word'].includes(LT)) err(p('victim.lockType pin | pattern | word'));
+    if (LT === 'pin' && !/^(\d{4}|\d{6})$/.test(V.pin || '')) err(p('victim.pin 4 ya da 6 hane'));
+    if (LT === 'pattern' && (!/^[1-9]{4,9}$/.test(V.pin || '') || new Set(V.pin).size !== V.pin.length)) err(p('desen: 1–9 arası 4–9 farklı rakam (ör. "14789")'));
+    if (LT === 'word' && !/^[a-zçğıöşü0-9]{4,16}$/i.test(V.pin || '')) err(p('kelime şifre: 4–16 harf/rakam, boşluksuz'));
     for (const k of ['name', 'job', 'coroner']) if (!V[k]) err(p(`victim.${k} yok`));
     if (!Array.isArray(V.facts) || V.facts.length < 2) err(p('victim.facts en az 2'));
     if (!D.META?.title || !D.META?.place || !D.META?.season) err(p('META {title, place, season}'));
@@ -129,7 +133,7 @@ async function check(n) {
   same((tr.PHOTOS || []).map((c) => [c.id, c.ev || null]), (en.PHOTOS || []).map((c) => [c.id, c.ev || null]), 'fotoğraflar');
   same(tr.ACCUSE?.answer, en.ACCUSE?.answer, 'cevap');
   same((tr.ACCUSE?.claims || []).map((c) => c.ok), (en.ACCUSE?.claims || []).map((c) => c.ok), 'iddia delilleri');
-  same(tr.CASE?.victim?.pin, en.CASE?.victim?.pin, 'PIN');
+  same([tr.CASE?.victim?.pin, tr.CASE?.victim?.lockType], [en.CASE?.victim?.pin, en.CASE?.victim?.lockType], 'PIN / kilit türü');
   same(tr.CLOUD?.code, en.CLOUD?.code, 'bulut kodu');
   same((tr.LIVE || []).map((l) => l.id), (en.LIVE || []).map((l) => l.id), 'canlı olaylar');
   same(tr.META?.season, en.META?.season, 'sezon');

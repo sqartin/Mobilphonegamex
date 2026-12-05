@@ -248,6 +248,7 @@ function buildLock() {
   el.style.display = '';
   el.className = '';
   $('#navbar').classList.add('locked');
+  const LT = CASE.victim.lockType || 'pin', PL = CASE.victim.pin.length;
   const n = (ic, color, who, text, t) => `<div class="lnotif"><div class="ic" style="background:${color}">${ic}</div><div><b>${who}</b><span>${text}</span></div><small>${t}</small></div>`;
   el.innerHTML = `<div class="wall">${art('wallpaper')}</div>
     <div class="lock-layer">
@@ -257,11 +258,15 @@ function buildLock() {
       </div>
       <div class="lock-hint"><svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="#fff" stroke-width="2"/></svg>${t('Kilidi açmak için yukarı kaydır')}</div>
     </div>
-    <div class="pinpad">
-      <div class="lbl">${t("PIN'i girin")}</div>
-      <div class="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pinpad lt-${LT}">
+      <div class="lbl">${LT === 'pattern' ? t('Deseni çizin') : LT === 'word' ? t('Şifreyi girin') : t("PIN'i girin")}</div>
+      ${LT === 'pattern' ? `<div class="pat-grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<i data-p="${k}"></i>`).join('')}<svg class="pat-line"><polyline points=""/></svg></div>
+        <button class="ghost pat-cancel">${t('İptal')}</button>`
+      : LT === 'word' ? `<form class="word-f" autocomplete="off"><input type="text" autocapitalize="none" spellcheck="false" aria-label="${t('Şifre')}"><button type="submit">${t('Tamam')}</button></form>
+        <button type="button" class="ghost pat-cancel">${t('İptal')}</button>`
+      : `<div class="dots">${'<i></i>'.repeat(PL)}</div>
       <div class="keys">${[['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']].map(([k, s]) => `<button data-k="${k}">${k}<small>${s || '&nbsp;'}</small></button>`).join('')}
-        <button class="ghost" data-k="cancel">${t('İptal')}</button><button data-k="0">0<small>+</small></button><button class="ghost" data-k="del">${t('Sil')}</button></div>
+        <button class="ghost" data-k="cancel">${t('İptal')}</button><button data-k="0">0<small>+</small></button><button class="ghost" data-k="del">${t('Sil')}</button></div>`}
       <div class="att"></div>
     </div>`;
   const layer = el.querySelector('.lock-layer');
@@ -301,24 +306,54 @@ function buildLock() {
   };
   layer.addEventListener('pointerup', end);
   layer.addEventListener('pointercancel', end);
+  const fail = (box) => {
+    fails++; sfx.error(); vibrate(120);
+    if (box) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+    el.querySelector('.att').textContent = LT === 'pattern' ? t('Yanlış desen ({n})', { n: fails }) : LT === 'word' ? t('Yanlış şifre ({n})', { n: fails }) : t('Yanlış PIN ({n})', { n: fails });
+    if (fails === 3 && CASE.pinHints?.[0]) toast(CASE.pinHints[0], 'note', 4600);
+    if (fails === 6 && CASE.pinHints?.[1]) toast(CASE.pinHints[1], 'note', 5000);
+  };
+  el.querySelectorAll('.pat-cancel').forEach((b) => b.onclick = () => { sfx.key(); toLock(); });
+  if (LT === 'word') {
+    const f = el.querySelector('.word-f'), inp = f.querySelector('input');
+    f.onsubmit = (e) => {
+      e.preventDefault(); sfx.key();
+      const norm = (x) => x.trim().toLocaleLowerCase('tr').replace(/\s+/g, '');
+      if (norm(inp.value) === norm(CASE.victim.pin)) { inp.blur(); unlock(); } else { fail(f); inp.value = ''; }
+    };
+    return;
+  }
+  if (LT === 'pattern') {
+    const grid = el.querySelector('.pat-grid'), line = grid.querySelector('polyline'), cells = [...grid.querySelectorAll('[data-p]')];
+    let seq = [], drawing = false;
+    const ctr = (c) => { const r = c.getBoundingClientRect(), g = grid.getBoundingClientRect(); return [r.left + r.width / 2 - g.left, r.top + r.height / 2 - g.top]; };
+    const paint = (extra) => { line.setAttribute('points', [...seq.map((k) => ctr(cells[k - 1]).join(',')), extra || ''].join(' ')); cells.forEach((c) => c.classList.toggle('on', seq.includes(+c.dataset.p))); };
+    const hit = (x, y) => cells.find((c) => { const r = c.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < r.width * 0.9; });
+    const add = (c) => { const k = +c.dataset.p; if (c && !seq.includes(k)) { seq.push(k); sfx.key(); vibrate(8); } };
+    grid.addEventListener('pointerdown', (e) => { drawing = true; seq = []; grid.classList.remove('bad'); grid.setPointerCapture(e.pointerId); const c = hit(e.clientX, e.clientY); if (c) add(c); paint(); });
+    grid.addEventListener('pointermove', (e) => { if (!drawing) return; const c = hit(e.clientX, e.clientY); if (c) add(c); const g = grid.getBoundingClientRect(); paint(`${e.clientX - g.left},${e.clientY - g.top}`); });
+    const up = () => {
+      if (!drawing) return; drawing = false; paint();
+      if (seq.length < 2) { seq = []; paint(); return; }
+      if (seq.join('') === CASE.victim.pin) unlock();
+      else { grid.classList.add('bad'); fail(grid); setTimeout(() => { seq = []; grid.classList.remove('bad'); paint(); }, 600); }
+    };
+    grid.addEventListener('pointerup', up); grid.addEventListener('pointercancel', up);
+    // test ve erişilebilirlik için: noktalara sırayla dokunmak da çalışır
+    el.patternInput = (str) => { seq = str.split('').map(Number); drawing = true; up(); };
+    return;
+  }
   const dots = el.querySelectorAll('.dots i');
   const draw = () => dots.forEach((d, i) => d.classList.toggle('on', i < pin.length));
   el.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
     const k = b.dataset.k; sfx.key(); vibrate(8);
     if (k === 'cancel') { toLock(); pin = ''; draw(); return; }
     if (k === 'del') { pin = pin.slice(0, -1); draw(); return; }
-    if (pin.length >= 4) return;
+    if (pin.length >= PL) return;
     pin += k; draw();
-    if (pin.length === 4) setTimeout(() => {
+    if (pin.length === PL) setTimeout(() => {
       if (pin === CASE.victim.pin) unlock();
-      else {
-        fails++; sfx.error(); vibrate(120);
-        const d = el.querySelector('.dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
-        el.querySelector('.att').textContent = t('Yanlış PIN ({n})', { n: fails });
-        pin = ''; setTimeout(draw, 300);
-        if (fails === 3 && CASE.pinHints?.[0]) toast(CASE.pinHints[0], 'note', 4600);
-        if (fails === 6 && CASE.pinHints?.[1]) toast(CASE.pinHints[1], 'note', 5000);
-      }
+      else { fail(el.querySelector('.dots')); pin = ''; setTimeout(draw, 300); }
     }, 180);
   });
 }

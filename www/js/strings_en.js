@@ -340,4 +340,9 @@ export const EN = {
   "{name} serbest bırakıldı. Telefona dönüp onu olaya bağlayan delilleri bulabilirsin.": "{name} was released. Go back to the phone and find the evidence that ties them to the case.",
   "Sonraki bölüm": "Next chapter",
   "Bütün dosyaları kapattın. Teşekkürler, Komiser.": "You've closed every file. Thank you, Inspector.",
+  "Deseni çizin": "Draw your pattern",
+  "Şifreyi girin": "Enter password",
+  "Şifre": "Password",
+  "Yanlış desen ({n})": "Wrong pattern ({n})",
+  "Yanlış şifre ({n})": "Wrong password ({n})",
 };
