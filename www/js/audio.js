@@ -75,6 +75,10 @@ export const sfx = {
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1200;
     o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 3.1);
   },
+  buzz() { for (let i = 0; i < 3; i++) { tone(170, 0.16, 'square', 0.05, i * 0.22); tone(85, 0.16, 'sawtooth', 0.04, i * 0.22); } },
+  thunder() { noiseHit(2.4, 90, 0.6, 0.55, 0.15, 'lowpass'); noiseHit(1.2, 220, 0.8, 0.25, 0.05, 'lowpass'); },
+  whoosh() { noiseHit(0.9, 900, 0.4, 0.12, 0, 'bandpass'); },
+  click() { noiseHit(0.02, 5000, 1, 0.25); },
   ring() { for (let i = 0; i < 2; i++) { tone(440, 0.4, 'sine', 0.08, i * 0.6); tone(480, 0.4, 'sine', 0.08, i * 0.6); } },
   unreachable() { tone(950, 0.3, 'sine', 0.1); tone(1400, 0.3, 'sine', 0.1, 0.33); tone(1800, 0.35, 'sine', 0.1, 0.66); },
 };

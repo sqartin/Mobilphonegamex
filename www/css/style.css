@@ -557,3 +557,32 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Sinematik ---------- */
+canvas.cine { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#title-screen { background: #000; }
+#title-screen.leaving .title-inner { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .6s; }
+#title-screen.leaving canvas { opacity: 0; transition: opacity .7s; }
+.title-inner .vf { position: relative; display: inline-block; padding: 18px 22px 14px; margin: 0 0 18px -22px; }
+.title-inner .vf h1 { margin: 0; animation: focusPull 2.2s .4s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes focusPull { 0% { opacity: 0; filter: blur(14px); transform: scale(1.04); } 55% { opacity: 1; filter: blur(3px); } 72% { filter: blur(5px); } 100% { opacity: 1; filter: blur(0); transform: none; } }
+.vf .c { position: absolute; width: 18px; height: 18px; border: 0 solid rgba(255,255,255,.85); opacity: 0; animation: corner .8s var(--ease-out) forwards; }
+.vf .tl { left: 0; top: 0; border-top-width: 2px; border-left-width: 2px; --dx: -14px; --dy: -14px; }
+.vf .tr { right: 0; top: 0; border-top-width: 2px; border-right-width: 2px; --dx: 14px; --dy: -14px; }
+.vf .bl { left: 0; bottom: 0; border-bottom-width: 2px; border-left-width: 2px; --dx: -14px; --dy: 14px; }
+.vf .br { right: 0; bottom: 0; border-bottom-width: 2px; border-right-width: 2px; --dx: 14px; --dy: 14px; }
+.vf .c { animation-delay: .2s; }
+@keyframes corner { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } to { opacity: 1; transform: none; } }
+.vf .rec { position: absolute; left: 22px; top: -6px; font-size: 11px; color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; opacity: 0; animation: up .6s 1.4s forwards; }
+.vf .rec b { width: 7px; height: 7px; border-radius: 50%; background: #E5484D; animation: recBlink 1.2s steps(1) infinite; }
+@keyframes recBlink { 50% { opacity: 0; } }
+.vf .c.go, .vf.snap .c { border-color: #fff; }
+#title-screen .shutter { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+#title-screen .shutter.go { animation: shutterFlash .5s ease-out; }
+@keyframes shutterFlash { 0% { opacity: 0; } 8% { opacity: .55; } 100% { opacity: 0; } }
+.title-inner { z-index: 3; }
+.title-inner p { animation-delay: 2.2s; }
+.title-inner .btns { animation-delay: 2.6s; }
+#intro .chapter { display: none; }
+#intro .subtitle .ts { transition: opacity .4s; }
+#intro .subtitle .tx { transition: opacity .6s; }

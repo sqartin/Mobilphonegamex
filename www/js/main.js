@@ -3,6 +3,7 @@ import { art } from './art.js';
 import { IC } from './icons.js';
 import { initAudio, sfx, vibrate, startRain, setRain, stopRain, setMuted, isMuted } from './audio.js';
 import { APPS, HOME_ORDER, DOCK_ORDER } from './apps.js';
+import { playCinema, titleBackdrop } from './cinema.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const SAVE_KEY = 'sonkare.save.v1';
@@ -89,78 +90,51 @@ export function nowStr() {
 setInterval(() => { $('#sb-time').textContent = nowStr(); const lc = $('.lock-clock .t'); if (lc) lc.textContent = nowStr(); }, 5000);
 
 // ---------------- Başlık ekranı ----------------
+let stopBackdrop = null;
 function showTitle() {
   const el = $('#title-screen');
   const has = state.started;
   el.innerHTML = `
-    <div class="bg">${art('sceneStreet')}</div><div class="shade"></div>
+    <canvas class="cine"></canvas><div class="shade"></div>
     <button class="sound-t" aria-label="Sesi aç/kapat">${isMuted() ? IC.mute : IC.volume}</button>
     <div class="title-inner">
-      <h1>Son Kare</h1>
+      <div class="vf"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <h1>Son Kare</h1><div class="rec"><b></b>02:14 · Moda</div></div>
       <p>Deniz Aras merdivenden düşüp öldü. Herkes kaza diyor. Telefonu sende.</p>
       <div class="btns">
         ${has ? `<button class="tbtn" data-a="cont">Devam et <small>${state.evidence.length} delil</small></button>` : ''}
         <button class="tbtn ${has ? 'alt' : ''}" data-a="new">${has ? 'Yeniden başla' : 'Başla'}</button>
       </div>
-    </div>`;
+    </div>
+    <div class="shutter"></div>`;
   el.classList.add('on');
-  el.querySelector('.sound-t').onclick = (e) => { setMuted(!isMuted()); e.currentTarget.innerHTML = isMuted() ? IC.mute : IC.volume; };
+  stopBackdrop && stopBackdrop();
+  stopBackdrop = titleBackdrop(el.querySelector('canvas'));
+  setTimeout(() => { if (el.classList.contains('on')) { el.querySelector('.shutter').classList.add('go'); sfx.shutter(); } }, 1900);
+  el.querySelector('.sound-t').onclick = (e) => { initAudio(); setMuted(!isMuted()); e.currentTarget.innerHTML = isMuted() ? IC.mute : IC.volume; };
+  // ilk dokunuşta yağmur sesi başlasın
+  el.addEventListener('pointerdown', () => { initAudio(); startRain(); setRain(0.14); }, { once: true });
   el.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
     initAudio(); sfx.tap();
-    if (b.dataset.a === 'new') { reset(); state.started = true; save(); el.classList.remove('on'); playIntro(); }
-    else { el.classList.remove('on'); startRain(); setRain(0.05); enterPhone(); }
+    const leave = (fn) => {
+      el.classList.add('leaving');
+      setTimeout(() => { stopBackdrop && stopBackdrop(); stopBackdrop = null; el.classList.remove('on', 'leaving'); el.innerHTML = ''; fn(); }, 700);
+    };
+    if (b.dataset.a === 'new') { reset(); state.started = true; save(); leave(playIntro); }
+    else leave(() => { startRain(); setRain(0.05); enterPhone(); });
   });
 }
 
-// ---------------- Giriş sahnesi ----------------
-const INTRO = [
-  { art: 'sceneStreet', ts: '23 Kasım, 02:04 · Moda, Kadıköy', tx: ['Moda Caddesi 41.', 'Gece yarısından beri yağmur yağıyor.'] },
-  { art: 'sceneStairs', ts: '3. kat sahanlığı', tx: ['Deniz Aras, 28 yaşında, fotoğrafçı.', 'Alt kattaki komşu onu 00:10\'da merdivende buldu.'] },
-  { art: 'sceneStairs', ts: 'İlk inceleme', tx: ['Ekip kaza olduğunu düşünüyor: basamaklar ıslak, ayakkabısının topuğu kırık.', 'Ama bileklerinde biri sıkıca tutmuş gibi morluklar var.'], pan: true },
-  { art: 'scenePhone', ts: '02:11', tx: ['Telefonu kaloriferin arkasında bulundu.', 'Ekranı çatlak, şarjı %14.'] },
-  { art: 'scenePhone', ts: 'Savcılık', tx: ['Savcı sabah dosyayı kaza olarak kapatacak.', 'O zamana kadar telefon sende.'], pan: true },
-];
-
+// ---------------- Giriş sinematiği ----------------
 function playIntro() {
   const el = $('#intro');
-  el.innerHTML = `${INTRO.map((s, i) => `<div class="scene" data-i="${i}"><div class="art ${s.pan ? 'pan-l' : ''}">${art(s.art)}</div><div class="vignette"></div></div>`).join('')}
-    <div class="letterbox top"></div><div class="letterbox bot"></div>
-    <div class="subtitle"><div class="ts"></div><div class="tx"></div></div>
-    <button class="skip">Geç</button>
-    <div class="tap-next">Devam etmek için dokun</div>
-    <div class="bag"><div class="pkg"><div class="ph"><span>02:14</span></div></div></div>`;
   el.classList.add('on');
-  startRain(); sfx.siren();
-  setTimeout(() => el.classList.add('bars'), 100);
-
-  let i = -1, done = false, timers = [];
-  const ts = $('.subtitle .ts', el), tx = $('.subtitle .tx', el);
-  const clear = () => { timers.forEach(clearTimeout); timers = []; };
-  const showAll = () => { clear(); tx.querySelectorAll('span').forEach((s) => s.classList.add('on')); };
-  const next = () => {
-    if (done) return;
-    const pending = tx.querySelector('span:not(.on)');
-    if (pending) { showAll(); return; }
-    i++;
-    if (i >= INTRO.length) return finish();
-    el.querySelectorAll('.scene').forEach((s) => s.classList.toggle('on', +s.dataset.i === i));
-    ts.textContent = INTRO[i].ts;
-    tx.innerHTML = INTRO[i].tx.map((l) => `<span>${l} </span>`).join('');
-    if (i === 1) sfx.heartbeat();
-    if (i === 3) { sfx.thud(); vibrate(60); }
-    tx.querySelectorAll('span').forEach((s, k) => timers.push(setTimeout(() => s.classList.add('on'), 600 + k * 1300)));
-  };
-  const finish = () => {
-    if (done) return; done = true; clear();
-    $('.bag', el).classList.add('on');
-    setRain(0.05);
-    setTimeout(() => {
-      el.style.transition = 'opacity .8s'; el.style.opacity = '0';
-      setTimeout(() => { el.classList.remove('on'); el.style.opacity = ''; el.innerHTML = ''; enterPhone(true); }, 800);
-    }, 3000);
-  };
-  el.onclick = (e) => { if (e.target.closest('.skip')) { finish(); return; } next(); };
-  setTimeout(next, 900);
+  startRain();
+  playCinema(el, () => {
+    enterPhone(true);
+    el.style.transition = 'opacity .6s'; el.style.opacity = '0';
+    setTimeout(() => { el.classList.remove('on', 'bars'); el.style.opacity = ''; el.style.transition = ''; el.innerHTML = ''; }, 650);
+  });
 }
 
 // ---------------- Telefon ----------------
