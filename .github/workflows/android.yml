@@ -22,11 +22,21 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npx cap sync android
-      - name: Build debug APK
+      - name: İmza anahtarını hazırla (GitHub secrets varsa)
+        env:
+          KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            mkdir -p android/keystore
+            echo "$KS_B64" | base64 -d > android/keystore/sonkare-upload.jks
+            printf "storeFile=../keystore/sonkare-upload.jks\nstorePassword=%s\nkeyAlias=sonkare\nkeyPassword=%s\n" "$KS_PW" "$KS_PW" > android/keystore/keystore.properties
+          fi
+      - name: Build debug APK (+ imzalı AAB)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          if [ -f keystore/keystore.properties ]; then ./gradlew assembleDebug bundleRelease --no-daemon; else ./gradlew assembleDebug --no-daemon; fi
       - uses: actions/upload-artifact@v4
         with:
           name: SonKare-debug-apk
@@ -35,6 +45,7 @@ jobs:
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/SonKare.apk
+          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab dist/SonKare.aab; git add dist/SonKare.aab; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dist/SonKare.apk

@@ -1,6 +1,10 @@
 // Reklamlar (AdMob, @capacitor-community/admob).
 // Yalnızca Android uygulamasında çalışır; tarayıcıda her şey sessizce atlanır.
 //
+// REKLAMSIZ SÜRÜM: @capacitor-community/admob paketi kurulu değilken bu dosyadaki her şey
+// kendiliğinden devre dışı kalır. Reklamlı sürüm için: npm i @capacitor-community/admob@9,
+// AndroidManifest.xml'e APPLICATION_ID meta-data'sı ve strings.xml'e admob_app_id ekle.
+//
 // YAYINDAN ÖNCE: aşağıdaki kimlikleri kendi AdMob hesabındaki kimliklerle değiştir,
 // TEST'i false yap. Uygulama kimliği ayrıca android/app/src/main/res/values/strings.xml
 // içindeki admob_app_id'de durur.
@@ -16,7 +20,9 @@ const MIN_GAP_MS = 3 * 60 * 1000; // iki geçiş reklamı arasında en az 3 dk
 const LAST_KEY = 'sonkare.ads.last';
 
 const plugin = () => window.Capacitor?.Plugins?.AdMob;
-const native = () => !!(window.Capacitor?.isNativePlatform?.() && plugin());
+// Reklam eklentisi pakete eklenmemişse (reklamsız sürüm) false: ipuçları reklamsız açılır.
+const native = () => !!(window.Capacitor?.isNativePlatform?.() && window.Capacitor?.isPluginAvailable?.('AdMob') && plugin());
+export const adsAvailable = native;
 
 let ready = false;
 let privacyRequired = false;
