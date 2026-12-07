@@ -24,29 +24,50 @@ const plugin = () => window.Capacitor?.Plugins?.AdMob;
 const native = () => !!(window.Capacitor?.isNativePlatform?.() && window.Capacitor?.isPluginAvailable?.('AdMob') && plugin());
 export const adsAvailable = native;
 
+// Test sürümünde reklam adımlarını ekranın altında gösterir (telefonda log göremediğimiz için).
+const logLines = [];
+let logEl = null, logTimer = 0;
+function dbg(msg) {
+  if (!TEST) return;
+  logLines.push(`${new Date().toTimeString().slice(0, 8)} ${msg}`);
+  while (logLines.length > 8) logLines.shift();
+  if (!logEl) {
+    logEl = document.createElement('div');
+    logEl.style.cssText = 'position:fixed;left:8px;right:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.85);color:#9f9;font:11px/1.4 monospace;padding:8px 10px;border-radius:8px;pointer-events:none;white-space:pre-wrap';
+    document.body.appendChild(logEl);
+  }
+  logEl.textContent = 'REKLAM TEST\n' + logLines.join('\n');
+  logEl.style.display = 'block';
+  clearTimeout(logTimer); logTimer = setTimeout(() => { logEl.style.display = 'none'; }, 12000);
+}
+const errText = (e) => String(e?.code || '') + ' ' + String(e?.message || e?.errorMessage || (typeof e === 'object' ? JSON.stringify(e) : e));
+
 let ready = false;
 let privacyRequired = false;
 let rewardLoaded = false, interLoaded = false;
 
 async function preload() {
   const A = plugin();
-  if (!rewardLoaded) A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST }).then(() => { rewardLoaded = true; }).catch(() => {});
-  if (!interLoaded) A.prepareInterstitial({ adId: AD_IDS.interstitial, isTesting: TEST }).then(() => { interLoaded = true; }).catch(() => {});
+  if (!rewardLoaded) A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST }).then(() => { rewardLoaded = true; dbg('ödüllü yüklendi'); }).catch((e) => dbg('ödüllü yüklenemedi: ' + errText(e)));
+  if (!interLoaded) A.prepareInterstitial({ adId: AD_IDS.interstitial, isTesting: TEST }).then(() => { interLoaded = true; dbg('geçiş yüklendi'); }).catch((e) => dbg('geçiş yüklenemedi: ' + errText(e)));
 }
 
 // Oyun açılırken bir kez: izin formu (AB/İngiltere'de) + SDK başlatma + reklamları önden yükleme.
 export async function initAds() {
+  dbg(`başlat: native=${!!window.Capacitor?.isNativePlatform?.()} eklenti=${!!plugin()} uygun=${!!window.Capacitor?.isPluginAvailable?.('AdMob')}`);
   if (!native() || ready) return;
   const A = plugin();
   try {
     let info = await A.requestConsentInfo();
+    dbg(`izin: ${info.status} form=${info.isConsentFormAvailable} reklamİzni=${info.canRequestAds}`);
     if (info.isConsentFormAvailable && info.status === 'REQUIRED') info = await A.showConsentForm();
     privacyRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
-    if (!info.canRequestAds) return;
+    if (!info.canRequestAds) { dbg('izin yok, reklam istenmiyor'); return; }
     await A.initialize();
     ready = true;
+    dbg('SDK başladı, reklamlar yükleniyor');
     preload();
-  } catch (e) { /* reklam yoksa oyun aynen devam eder */ }
+  } catch (e) { dbg('başlatma hatası: ' + errText(e)); /* reklam yoksa oyun aynen devam eder */ }
 }
 
 export const privacyOptionsAvailable = () => native() && privacyRequired;
@@ -63,26 +84,29 @@ async function withMute(fn) {
 // Ödüllü reklam. Dönüş: 'reward' (izledi), 'cancel' (yarıda kapattı), 'none' (reklam yok/yüklenemedi).
 // 'none' durumunda oyuncu cezalandırılmaz, ödülü yine alır.
 export async function showRewarded() {
+  dbg(`ödüllü istendi: hazır=${ready} yüklü=${rewardLoaded}`);
   if (!ready) return 'none';
   const A = plugin();
   if (!rewardLoaded) {
-    try { await A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST }); rewardLoaded = true; } catch (e) { return 'none'; }
+    try { await A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST }); rewardLoaded = true; } catch (e) { dbg('ödüllü yüklenemedi: ' + errText(e)); return 'none'; }
   }
   rewardLoaded = false;
-  const r = await withMute(() => A.showRewardVideoAd().then(() => 'reward', (e) => (String(e?.code || e?.message || e).includes('CANCEL') ? 'cancel' : 'none')));
+  const r = await withMute(() => A.showRewardVideoAd().then(() => 'reward', (e) => { dbg('ödüllü gösterim: ' + errText(e)); return String(e?.code || e?.message || e).includes('CANCEL') ? 'cancel' : 'none'; }));
+  dbg('ödüllü sonuç: ' + r);
   preload();
   return r;
 }
 
 // Geçiş reklamı (bölümler arası). Hazır değilse ya da çok yakın zamanda gösterildiyse atlanır.
 export async function maybeInterstitial() {
-  if (!ready || !interLoaded) return;
   const last = +localStorage.getItem(LAST_KEY) || 0;
+  dbg(`geçiş istendi: hazır=${ready} yüklü=${interLoaded} son=${Math.round((Date.now() - last) / 1000)}sn önce`);
+  if (!ready || !interLoaded) return;
   if (Date.now() - last < MIN_GAP_MS) return;
   interLoaded = false;
   try {
     await withMute(() => plugin().showInterstitial());
     localStorage.setItem(LAST_KEY, String(Date.now()));
-  } catch (e) { /* gösterilemedi */ }
+  } catch (e) { dbg('geçiş gösterilemedi: ' + errText(e)); }
   preload();
 }
