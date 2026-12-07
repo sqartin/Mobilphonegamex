@@ -44,14 +44,14 @@ jobs:
           [ -f android/keystore/keystore.properties ] || { echo "İmza anahtarı yok (GitHub secrets), atlandı"; exit 0; }
           echo "export const BUILD = { adsTest: false };" > www/js/build.js
           npx cap sync android
-          (cd android && ./gradlew bundleRelease -Pvc=4 --no-daemon)
+          (cd android && ./gradlew bundleRelease -Pvc=6 --no-daemon)
           cp android/app/build/outputs/bundle/release/app-release.aab dist/SonKare.aab
       - name: Reklamsız AAB (kapalı beta)
         run: |
           [ -f android/keystore/keystore.properties ] || { echo "İmza anahtarı yok (GitHub secrets), atlandı"; exit 0; }
           npm uninstall --no-save @capacitor-community/admob
           npx cap sync android
-          (cd android && ./gradlew clean bundleRelease -Pvc=3 --no-daemon)
+          (cd android && ./gradlew clean bundleRelease -Pvc=5 --no-daemon)
           cp android/app/build/outputs/bundle/release/app-release.aab dist/SonKare-beta.aab
       - uses: actions/upload-artifact@v4
         with:
