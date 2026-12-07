@@ -42,7 +42,7 @@ for (const [d, n] of Object.entries(FG)) {
 const wordmark = (w, h) => {
   const m = Math.round(Math.min(w, h) * 0.34);
   const fs1 = Math.round(m * 0.2), fs2 = Math.round(m * 0.075);
-  return `<div style="width:${w}px;height:${h}px;background:radial-gradient(ellipse at 50% 42%, ${C.ink2}, ${C.ink1} 55%, ${C.ink0});
+  return `<div style="width:${w}px;height:${h}px;background:${C.ink1};
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(m * 0.08)}px">
     ${svg(m, m, mark({ bg: false }), '0 0 100 100')}
     <div class="wm" style="color:${C.bone};font-size:${fs1}px;font-weight:700;letter-spacing:${fs1 * 0.18}px;margin-left:${fs1 * 0.18}px">SON KARE</div>
