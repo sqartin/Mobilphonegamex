@@ -43,13 +43,14 @@ function dbg(msg) {
 const errText = (e) => String(e?.code || '') + ' ' + String(e?.message || e?.errorMessage || (typeof e === 'object' ? JSON.stringify(e) : e));
 
 let ready = false;
+let npa = false; // izin alınamadıysa kişiselleştirilmemiş reklam
 let privacyRequired = false;
 let rewardLoaded = false, interLoaded = false;
 
 async function preload() {
   const A = plugin();
-  if (!rewardLoaded) A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST }).then(() => { rewardLoaded = true; dbg('ödüllü yüklendi'); }).catch((e) => dbg('ödüllü yüklenemedi: ' + errText(e)));
-  if (!interLoaded) A.prepareInterstitial({ adId: AD_IDS.interstitial, isTesting: TEST }).then(() => { interLoaded = true; dbg('geçiş yüklendi'); }).catch((e) => dbg('geçiş yüklenemedi: ' + errText(e)));
+  if (!rewardLoaded) A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST, npa }).then(() => { rewardLoaded = true; dbg('ödüllü yüklendi'); }).catch((e) => dbg('ödüllü yüklenemedi: ' + errText(e)));
+  if (!interLoaded) A.prepareInterstitial({ adId: AD_IDS.interstitial, isTesting: TEST, npa }).then(() => { interLoaded = true; dbg('geçiş yüklendi'); }).catch((e) => dbg('geçiş yüklenemedi: ' + errText(e)));
 }
 
 // Oyun açılırken bir kez: izin formu (AB/İngiltere'de) + SDK başlatma + reklamları önden yükleme.
@@ -57,12 +58,20 @@ export async function initAds() {
   dbg(`başlat: native=${!!window.Capacitor?.isNativePlatform?.()} eklenti=${!!plugin()} uygun=${!!window.Capacitor?.isPluginAvailable?.('AdMob')}`);
   if (!native() || ready) return;
   const A = plugin();
+  // 1) İzin (UMP). Hata verirse (ör. AdMob'da izin mesajı henüz yok) reklamları kapatma:
+  //    kişiselleştirilmemiş reklamla devam et.
   try {
     let info = await A.requestConsentInfo();
     dbg(`izin: ${info.status} form=${info.isConsentFormAvailable} reklamİzni=${info.canRequestAds}`);
     if (info.isConsentFormAvailable && info.status === 'REQUIRED') info = await A.showConsentForm();
     privacyRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
     if (!info.canRequestAds) { dbg('izin yok, reklam istenmiyor'); return; }
+  } catch (e) {
+    npa = true;
+    dbg('izin formu alınamadı, kişiselleştirilmemiş reklamla devam: ' + errText(e).slice(0, 80));
+  }
+  // 2) SDK
+  try {
     await A.initialize();
     ready = true;
     dbg('SDK başladı, reklamlar yükleniyor');
@@ -88,7 +97,7 @@ export async function showRewarded() {
   if (!ready) return 'none';
   const A = plugin();
   if (!rewardLoaded) {
-    try { await A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST }); rewardLoaded = true; } catch (e) { dbg('ödüllü yüklenemedi: ' + errText(e)); return 'none'; }
+    try { await A.prepareRewardVideoAd({ adId: AD_IDS.rewarded, isTesting: TEST, npa }); rewardLoaded = true; } catch (e) { dbg('ödüllü yüklenemedi: ' + errText(e)); return 'none'; }
   }
   rewardLoaded = false;
   const r = await withMute(() => A.showRewardVideoAd().then(() => 'reward', (e) => { dbg('ödüllü gösterim: ' + errText(e)); return String(e?.code || e?.message || e).includes('CANCEL') ? 'cancel' : 'none'; }));
