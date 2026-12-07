@@ -5,16 +5,16 @@
 // kendiliğinden devre dışı kalır. Reklamlı sürüm için: npm i @capacitor-community/admob@9,
 // AndroidManifest.xml'e APPLICATION_ID meta-data'sı ve strings.xml'e admob_app_id ekle.
 //
-// YAYINDAN ÖNCE: aşağıdaki kimlikleri kendi AdMob hesabındaki kimliklerle değiştir,
-// TEST'i false yap. Uygulama kimliği ayrıca android/app/src/main/res/values/strings.xml
-// içindeki admob_app_id'de durur.
+// Uygulama kimliği android/app/src/main/res/values/strings.xml içindeki admob_app_id'de durur.
 import { setMuted, isMuted } from './audio.js';
+import { BUILD } from './build.js';
 
 export const AD_IDS = {
-  rewarded: 'ca-app-pub-3940256099942544/5224354917', // Google test: ödüllü video
-  interstitial: 'ca-app-pub-3940256099942544/1033173712', // Google test: geçiş
+  rewarded: 'ca-app-pub-9973251724023580/8377764917', // ödüllü: ipucu
+  interstitial: 'ca-app-pub-9973251724023580/5639920938', // geçiş: bölüm arası
 };
-const TEST = true;
+// Test APK'sı Google test reklamları gösterir; yalnızca yayın AAB'si gerçek reklam ister (CI build.js'i yazar).
+const TEST = BUILD.adsTest !== false;
 
 const MIN_GAP_MS = 3 * 60 * 1000; // iki geçiş reklamı arasında en az 3 dk
 const LAST_KEY = 'sonkare.ads.last';

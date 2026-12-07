@@ -21,7 +21,6 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      - run: npx cap sync android
       - name: İmza anahtarını hazırla (GitHub secrets varsa)
         env:
           KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
@@ -32,22 +31,36 @@ jobs:
             echo "$KS_B64" | base64 -d > android/keystore/sonkare-upload.jks
             printf "storeFile=../keystore/sonkare-upload.jks\nstorePassword=%s\nkeyAlias=sonkare\nkeyPassword=%s\n" "$KS_PW" "$KS_PW" > android/keystore/keystore.properties
           fi
-      - name: Build debug APK (+ imzalı AAB)
-        working-directory: android
+      - name: Test APK'sı (Google test reklamları)
         run: |
-          chmod +x gradlew
-          if [ -f keystore/keystore.properties ]; then ./gradlew assembleDebug bundleRelease --no-daemon; else ./gradlew assembleDebug --no-daemon; fi
+          chmod +x android/gradlew
+          mkdir -p dist
+          echo "export const BUILD = { adsTest: true };" > www/js/build.js
+          npx cap sync android
+          (cd android && ./gradlew assembleDebug --no-daemon)
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/SonKare.apk
+      - name: Reklamlı AAB (tam sürüm, gerçek reklamlar)
+        run: |
+          [ -f android/keystore/keystore.properties ] || { echo "İmza anahtarı yok (GitHub secrets), atlandı"; exit 0; }
+          echo "export const BUILD = { adsTest: false };" > www/js/build.js
+          npx cap sync android
+          (cd android && ./gradlew bundleRelease -Pvc=2 --no-daemon)
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/SonKare.aab
+      - name: Reklamsız AAB (kapalı beta)
+        run: |
+          [ -f android/keystore/keystore.properties ] || { echo "İmza anahtarı yok (GitHub secrets), atlandı"; exit 0; }
+          npm uninstall --no-save @capacitor-community/admob
+          npx cap sync android
+          (cd android && ./gradlew clean bundleRelease -Pvc=1 --no-daemon)
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/SonKare-beta.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: SonKare-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-      - name: APK'yı depoya ekle
+          name: SonKare
+          path: dist/
+      - name: Dosyaları depoya ekle
         run: |
-          mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/SonKare.apk
-          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab dist/SonKare.aab; git add dist/SonKare.aab; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/SonKare.apk
+          git add dist/
           git commit -m "APK güncellendi [skip ci]" || exit 0
           git push

@@ -19,7 +19,8 @@ android {
         applicationId "com.sonkare.oyun"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // CI: reklamsız beta -Pvc=1, reklamlı sürüm -Pvc=2. Her yeni yüklemede artır.
+        versionCode((project.findProperty('vc') ?: '2') as int)
         versionName "2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
