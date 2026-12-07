@@ -1,5 +1,5 @@
 {
-  "appId": "com.sonkare.oyun",
+  "appId": "com.rapstargaming.sonkare",
   "appName": "Son Kare",
   "webDir": "www",
   "android": { "backgroundColor": "#07090C" },

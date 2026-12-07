@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Son Kare</string>
     <string name="title_activity_main">Son Kare</string>
-    <string name="package_name">com.sonkare.oyun</string>
-    <string name="custom_url_scheme">com.sonkare.oyun</string>
+    <string name="package_name">com.rapstargaming.sonkare</string>
+    <string name="custom_url_scheme">com.rapstargaming.sonkare</string>
     <!-- AdMob uygulama kimliği -->
     <string name="admob_app_id">ca-app-pub-9973251724023580~9064160621</string>
 </resources>

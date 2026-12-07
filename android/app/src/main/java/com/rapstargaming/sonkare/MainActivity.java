@@ -1,4 +1,4 @@
-package com.sonkare.oyun;
+package com.rapstargaming.sonkare;
 
 import com.getcapacitor.BridgeActivity;
 
