@@ -4,4 +4,6 @@
     <string name="title_activity_main">Son Kare</string>
     <string name="package_name">com.sonkare.oyun</string>
     <string name="custom_url_scheme">com.sonkare.oyun</string>
+    <!-- AdMob uygulama kimliği. Şu an Google test kimliği; yayından önce kendi kimliğinle değiştir. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

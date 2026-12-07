@@ -345,4 +345,8 @@ export const EN = {
   "Şifre": "Password",
   "Yanlış desen ({n})": "Wrong pattern ({n})",
   "Yanlış şifre ({n})": "Wrong password ({n})",
+  "Reklam izle, ipucu al": "Watch an ad for a hint",
+  "Reklam yarıda kaldı, ipucu açılmadı.": "The ad was closed early, no hint this time.",
+  "Gizlilik seçenekleri": "Privacy options",
+  "Reklam izinlerini değiştir": "Change ad consent",
 };

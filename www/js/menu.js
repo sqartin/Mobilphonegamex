@@ -2,6 +2,7 @@
 import { settings, setSetting, t, LANG, applyBodyFlags } from './settings.js';
 import { IC } from './icons.js';
 import { initAudio, sfx, vibrate } from './audio.js';
+import { privacyOptionsAvailable, showPrivacyOptions } from './ads.js';
 
 const VERSION = '2.0';
 let layer = null;
@@ -12,6 +13,7 @@ function host() {
 }
 
 // Alt sayfa: başlık, gövde HTML'i ve düğmeler. Düğme fonksiyonu false dönerse sayfa açık kalır.
+
 export function openSheet({ title, body = '', buttons = [], wide = false }) {
   const root = host();
   const w = document.createElement('div');
@@ -71,6 +73,7 @@ export function openSettings({ onReset, onClose } = {}) {
       ${toggle('reduceMotion', t('Hareketi azalt'), t('Geçiş animasyonlarını kısaltır'))}
     </section>
     <section><h3>${t('Veri')}</h3>
+      ${privacyOptionsAvailable() ? `<button class="row" data-act="privacy"><span>${t('Gizlilik seçenekleri')}<small>${t('Reklam izinlerini değiştir')}</small></span></button>` : ''}
       <button class="row danger" data-act="reset"><span>${t('İlerlemeyi sıfırla')}<small>${t('Toplanan deliller ve ipuçları silinir')}</small></span></button>
     </section>
     <p class="ver">Son Kare ${VERSION}</p>
@@ -105,6 +108,7 @@ export function openSettings({ onReset, onClose } = {}) {
     const msg = k === 'en' ? 'The game will restart in English. Your progress is kept.' : 'Oyun Türkçe olarak yeniden açılacak. İlerlemen korunur.';
     confirmSheet(k === 'en' ? 'English' : 'Türkçe', msg, k === 'en' ? 'Restart' : 'Yeniden aç', () => { setSetting('lang', k); location.reload(); }, false);
   });
+  const pv = el.querySelector('[data-act="privacy"]'); if (pv) pv.onclick = () => { sfx.tap(); showPrivacyOptions(); };
   el.querySelector('[data-act="reset"]').onclick = () => {
     sfx.tap();
     confirmSheet(t('İlerlemeyi sıfırla'), t('Bütün deliller, ipuçları ve kilit durumu silinecek. Geri alınamaz.'), t('Sıfırla'), () => { onReset && onReset(); close(); });

@@ -6,6 +6,7 @@ import { APPS, HOME_ORDER, DOCK_ORDER } from './apps.js';
 import { playCinema, titleBackdrop } from './cinema.js';
 import { startLive, stopLive, restoreLive, resetLive } from './live.js';
 import { settings, t, LANG, applyBodyFlags } from './settings.js';
+import { initAds, showRewarded, maybeInterstitial } from './ads.js';
 import { openSettings, openSheet, confirmSheet, closeTopOverlay, HOWTO, ABOUT } from './menu.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -563,8 +564,19 @@ function renderCase() {
   } else if (caseTab === 'hint') {
     const shown = HINTS.slice(0, state.hint);
     body.innerHTML = `${shown.map((h, i) => `<div class="hint-card"><span>${t('İpucu')} ${i + 1}</span>${h}</div>`).join('') || `<p class="muted">${t('Takılırsan buradan ipucu alabilirsin.')}</p>`}
-      ${state.hint < HINTS.length ? `<button class="fbtn ghost" id="more-hint">${t('İpucu göster')}</button>` : `<p class="muted">${t('Bütün ipuçları açıldı.')}</p>`}`;
-    const mh = $('#more-hint'); if (mh) mh.onclick = () => { state.hint++; save(); sfx.tap(); renderCase(); };
+      ${state.hint < HINTS.length ? `<button class="fbtn ghost" id="more-hint">${state.hint >= 1 ? t('Reklam izle, ipucu al') : t('İpucu göster')}</button>` : `<p class="muted">${t('Bütün ipuçları açıldı.')}</p>`}`;
+    const mh = $('#more-hint');
+    if (mh) mh.onclick = async () => {
+      sfx.tap();
+      // ilk ipucu bedava; sonrakiler için kısa bir ödüllü reklam (reklam yoksa yine verilir)
+      if (state.hint >= 1) {
+        mh.disabled = true;
+        const r = await showRewarded();
+        mh.disabled = false;
+        if (r === 'cancel') { toast(t('Reklam yarıda kaldı, ipucu açılmadı.'), 'note', 2600); return; }
+      }
+      state.hint++; save(); renderCase();
+    };
   } else if (caseTab === 'accuse') {
     renderAccuse(body);
   }
@@ -696,10 +708,10 @@ function showEnding(kind, strikes = 0) {
   </div>`;
   el.classList.add('on'); el.scrollTop = 0;
   if (cls === 'ok') { state.solved = true; save(); sfx.unlock(); stopRain(); } else { sfx.thud(); rain(0.05); }
-  el.querySelectorAll('[data-a]').forEach((b) => b.onclick = (e) => {
+  el.querySelectorAll('[data-a]').forEach((b) => b.onclick = async (e) => {
     sfx.tap();
     const a = e.currentTarget.dataset.a;
-    if (a === 'next') { goChapter(next.id); return; }
+    if (a === 'next') { if (next.id >= 3) await maybeInterstitial(); goChapter(next.id); return; }
     el.classList.remove('on');
     accuse = { who: null, why: null };
     if (a === 'title') { toMenu(); showTitle(); } else startLive();
@@ -721,3 +733,4 @@ if (sessionStorage.getItem('sonkare.auto')) {
   initAudio();
   if (state.started) { startRain(); rain(0.05); enterPhone(); } else { reset(); state.started = true; save(); (CASE_ID === 1 && settings.intro ? playIntro : briefing)(); }
 } else showTitle();
+setTimeout(initAds, 1200);
