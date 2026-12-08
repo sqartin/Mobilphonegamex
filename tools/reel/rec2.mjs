@@ -42,10 +42,8 @@ async function boot(n, { evidence = false } = {}) {
   await p.goto('http://localhost:8765');
   await p.evaluate((id) => { localStorage.clear(); localStorage.setItem('sonkare.fast', '1'); localStorage.setItem('sonkare.settings.v1', JSON.stringify({ lang: 'tr', intro: false })); localStorage.setItem('sonkare.case', String(id)); const pr = {}; for (let i = 1; i < id; i++) pr[i] = { score: 90, rank: 'x' }; localStorage.setItem('sonkare.progress', JSON.stringify(pr)); sessionStorage.setItem('sonkare.auto', '1'); }, n);
   await p.reload(); await W(1300);
-  try { await p.click('.brief .tbtn', { timeout: 5000 }); } catch (e) {
-    await p.getByText(/Bölüme başla|Yeni oyun|Devam et/).first().click(); await W(1500);
-    await p.click('.brief .tbtn', { timeout: 8000 });
-  }
+  const ready = async (ms) => { const t = Date.now() + ms; while (Date.now() < t) { if (await p.locator('.brief .tbtn').isVisible().catch(() => false)) { await p.click('.brief .tbtn'); return true; } if (await p.locator('.lock-layer').isVisible().catch(() => false)) return true; await W(250); } return false; };
+  if (!(await ready(5000))) { await p.getByText(/Bölüme başla|Yeni oyun|Devam et/).first().click(); await W(1200); if (!(await ready(8000))) { await p.screenshot({ path: OUT + '/fail.png' }); throw new Error('açılış'); } }
   await W(1300);
   if (evidence) {
     const D = await load(n);
@@ -119,7 +117,7 @@ const S = {
     await seg('Kurban ölmeden önce<br><b>bir ses kaydı aldı.</b>', async () => { ev('vibrate'); await W(1200); await openLock(); await pin(D.CASE.victim.pin, 200); await W(1000); ev('unlock'); });
     await seg('Kayıtta<br><b>ne var?</b>', async () => { await app('voice'); await W(500); await p.click('[data-r="0"]'); ev('tap'); await W(700); await p.click('.player .big'); ev('tap'); await W(3000); });
     await back(); await home();
-    await seg('Arama kayıtları<br><b>başka bir şey söylüyor.</b>', async () => { await p.click('#home [data-app="phone"], #home [data-app="calls"]').catch(() => {}); ev('tap'); await W(700); await scroll(500, 1800); await W(300); });
+    await seg('Arama kayıtları<br><b>başka bir şey söylüyor.</b>', async () => { await hideNotifs(); await app('phone'); await W(2600); });
     await home();
     await seg('Her kayıt<br><b>bir delil.</b>', async () => { await app('sms'); await W(600); await scroll(400, 1600); await W(500); }, { hit: true });
   },
@@ -141,7 +139,7 @@ const S = {
     }
     const D = await load(30); await boot(30);
     await openLock();
-    await seg('Sonuncusu<br><b>en zoru.</b>', async () => { await word(D.CASE.victim.pin.toUpperCase(), 150); await W(1500); ev('unlock'); }, { hit: true });
+    await seg('Sonuncusu<br><b>en zoru.</b>', async () => { await W(2600); }, { hit: true });
   },
   // 7) Sosyal medya + bulut
   async bulut() {
