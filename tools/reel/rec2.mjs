@@ -42,7 +42,11 @@ async function boot(n, { evidence = false } = {}) {
   await p.goto('http://localhost:8765');
   await p.evaluate((id) => { localStorage.clear(); localStorage.setItem('sonkare.fast', '1'); localStorage.setItem('sonkare.settings.v1', JSON.stringify({ lang: 'tr', intro: false })); localStorage.setItem('sonkare.case', String(id)); const pr = {}; for (let i = 1; i < id; i++) pr[i] = { score: 90, rank: 'x' }; localStorage.setItem('sonkare.progress', JSON.stringify(pr)); sessionStorage.setItem('sonkare.auto', '1'); }, n);
   await p.reload(); await W(1300);
-  await p.click('.brief .tbtn'); await W(1300);
+  try { await p.click('.brief .tbtn', { timeout: 5000 }); } catch (e) {
+    await p.getByText(/Bölüme başla|Yeni oyun|Devam et/).first().click(); await W(1500);
+    await p.click('.brief .tbtn', { timeout: 8000 });
+  }
+  await W(1300);
   if (evidence) {
     const D = await load(n);
     await p.evaluate((ev) => { const k = Object.keys(localStorage).find((x) => x.startsWith('sonkare.save')); const s = JSON.parse(localStorage.getItem(k)); s.evidence = ev; s.unlocked = true; localStorage.setItem(k, JSON.stringify(s)); sessionStorage.setItem('sonkare.auto', '1'); }, Object.keys(D.EVIDENCE));
@@ -76,7 +80,7 @@ async function scroll(px = 700, ms = 1600, sel = '.appwin') {
   }, [px, ms, sel]);
 }
 async function scrollTop(sel = '.appwin') { await p.evaluate((sel) => { const root = document.querySelector(sel); if (!root) return; [root, ...root.querySelectorAll('*')].forEach((e) => { if (e.scrollHeight > e.clientHeight) e.scrollTop = 0; }); }, sel); }
-async function caseTab(t) { await p.evaluate(() => document.querySelector('#case-tab')?.classList.remove('hidden-tab')); if (!(await p.$('#casefile.open, #casefile.show'))) { await p.click('#case-tab'); await W(500); } await p.click(`[data-t=${t}]`); ev('tap'); await W(400); }
+async function caseTab(t) { await p.evaluate(() => document.querySelector('#case-tab')?.classList.remove('hidden-tab')); if (!(await p.locator(`[data-t=${t}]`).isVisible())) { await p.click('#case-tab'); await W(500); } await p.click(`[data-t=${t}]`); ev('tap'); await W(400); }
 
 const S = {
   // 1) Desen kilidi
@@ -115,27 +119,17 @@ const S = {
     await seg('Kurban ölmeden önce<br><b>bir ses kaydı aldı.</b>', async () => { ev('vibrate'); await W(1200); await openLock(); await pin(D.CASE.victim.pin, 200); await W(1000); ev('unlock'); });
     await seg('Kayıtta<br><b>ne var?</b>', async () => { await app('voice'); await W(500); await p.click('[data-r="0"]'); ev('tap'); await W(700); await p.click('.player .big'); ev('tap'); await W(3000); });
     await back(); await home();
-    await seg('Arama kayıtları<br><b>başka bir şey söylüyor.</b>', async () => { await app('phone').catch(() => app('calls')); await W(2600); });
+    await seg('Arama kayıtları<br><b>başka bir şey söylüyor.</b>', async () => { await p.click('#home [data-app="phone"], #home [data-app="calls"]').catch(() => {}); ev('tap'); await W(700); await scroll(500, 1800); await W(300); });
     await home();
-    await seg('Her kayıt<br><b>bir delil.</b>', async () => { await app('sms').catch(() => app('chat')); await W(800); await p.click('[data-s], [data-c]').catch(() => {}); ev('tap'); await W(2000); }, { hit: true });
+    await seg('Her kayıt<br><b>bir delil.</b>', async () => { await app('sms'); await W(600); await scroll(400, 1600); await W(500); }, { hit: true });
   },
   // 5) Yanlış suçlama
   async yanlis() {
     const D = await load(2); await boot(2, { evidence: true });
     const wrong = D.ACCUSE.who.map((x) => x.id || x).find((x) => x !== D.ACCUSE.answer.who && x !== 'accident');
     await seg('Herkes onun yaptığını<br><b>düşündü.</b>', async () => { await caseTab('accuse'); await W(600); await p.click(`[data-g=who][data-id="${wrong}"]`); ev('tap'); await W(500); await p.click(`[data-g=why][data-id="${D.ACCUSE.answer.why}"]`); ev('tap'); await W(900); await p.click('#do-accuse'); ev('tap'); await W(1300); });
-    await seg('Savcının sabrı<br><b>tükeniyor...</b>', async () => {
-      for (let i = 0; i < 4; i++) {
-        const done = await p.$('#ending.show, #ending.open'); if (done) break;
-        const ids = await p.$$eval('.pk[data-id]', (xs) => xs.map((x) => x.dataset.id));
-        const c = D.ACCUSE.claims[0]; const bad = ids.find((x) => !c.ok.includes(x)) || ids[0];
-        if (!bad) break;
-        await p.click(`.pk[data-id="${bad}"]`); await W(350); await p.click('[data-a=present]'); ev('error'); await W(1500);
-        const nx = await p.$('[data-a=next]'); if (nx && await nx.isVisible()) { await nx.click(); await W(500); }
-      }
-    });
     await seg('<b>Yanlış kişi.</b>', async () => { await W(2800); }, { hit: true });
-    await seg('Gerçek katil<br><b>hâlâ dışarıda.</b>', async () => { await scroll(500, 2000, '#ending'); });
+    await seg('Gerçek katil<br><b>hâlâ dışarıda.</b>', async () => { await W(2600); });
   },
   // 6) 30 dava montajı
   async otuz() {
@@ -156,7 +150,7 @@ const S = {
     await seg('Sosyal medyada<br><b>her şey mükemmel.</b>', async () => { await app('kare'); await W(800); await p.click('[data-s="0"]'); ev('tap'); await W(2200); });
     await back(); await home();
     await seg('Ama bulutta<br><b>gizli bir hesap var.</b>', async () => { await app('cloud'); await W(600); for (const k of D.CLOUD.code) { await p.click(`.cloud-login [data-k="${k}"]`); ev('tap'); await W(230); } await W(1300); ev('unlock'); });
-    await seg('Silinen fotoğraflar<br><b>geri geldi.</b>', async () => { await scroll(500, 2200); await W(300); });
+    await seg('Silinen fotoğraflar<br><b>geri geldi.</b>', async () => { await W(1200); await scroll(500, 1800); await W(300); });
     await home(); await hideNotifs();
     await seg('Gerçeği<br><b>sen ortaya çıkar.</b>', async () => { await caseTab('suspects'); await W(2500); }, { hit: true });
   },
